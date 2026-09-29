@@ -3,8 +3,8 @@
 # min_api: 19
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.0"}
-# pg_map_id: 5d89fcc
-# pg_map_hash: SHA-256 5d89fcc0e2e372fe88be4f2b3e06ab81065f529e69670a1436123d255e35a366
+# pg_map_id: c653b6e
+# pg_map_hash: SHA-256 c653b6e17d7147bd9478752d7099fd28613b3e2dc661f30555d30e26aab8ea77
 SevenZip.Compression.LZ.OutWindow -> androidx.base.dz:
     byte[] _buffer -> a
     java.io.OutputStream _stream -> e
@@ -75008,50 +75008,50 @@ com.github.tvbox.osc.player.IjkMediaPlayer -> androidx.base.mp:
     com.github.tvbox.osc.util.AudioTrackMemory memory -> f
     com.github.tvbox.osc.bean.IJKCode codec -> e
     1:3:void <init>(android.content.Context,com.github.tvbox.osc.bean.IJKCode):38:40 -> <init>
-    1:1:void setDataSource(java.lang.String,java.util.Map):103:103 -> m
-    2:5:void setDataSource(java.lang.String,java.util.Map):132:135 -> m
-    6:12:void setDataSource(java.lang.String,java.util.Map):113:119 -> m
-    13:18:void setDataSource(java.lang.String,java.util.Map):121:126 -> m
-    19:23:void setDataSource(java.lang.String,java.util.Map):105:109 -> m
-    24:24:void setDataSource(java.lang.String,java.util.Map):143:143 -> m
-    25:25:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):179:179 -> m
-    25:25:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    26:30:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):182:186 -> m
-    26:30:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    31:31:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):189:189 -> m
-    31:31:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    32:33:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):192:193 -> m
-    32:33:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    34:34:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):195:195 -> m
-    34:34:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    35:35:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):198:198 -> m
-    35:35:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    36:36:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):202:202 -> m
-    36:36:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    37:37:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):206:206 -> m
-    37:37:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    38:39:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):208:209 -> m
-    38:39:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    40:46:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):211:217 -> m
-    40:46:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    47:47:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):219:219 -> m
-    47:47:void setDataSource(java.lang.String,java.util.Map):145 -> m
-    48:48:void setDataSource(java.lang.String,java.util.Map):146:146 -> m
+    1:1:void setDataSource(java.lang.String,java.util.Map):107:107 -> m
+    2:5:void setDataSource(java.lang.String,java.util.Map):136:139 -> m
+    6:12:void setDataSource(java.lang.String,java.util.Map):117:123 -> m
+    13:18:void setDataSource(java.lang.String,java.util.Map):125:130 -> m
+    19:23:void setDataSource(java.lang.String,java.util.Map):109:113 -> m
+    24:24:void setDataSource(java.lang.String,java.util.Map):147:147 -> m
+    25:25:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):183:183 -> m
+    25:25:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    26:30:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):186:190 -> m
+    26:30:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    31:31:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):193:193 -> m
+    31:31:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    32:33:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):196:197 -> m
+    32:33:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    34:34:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):199:199 -> m
+    34:34:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    35:35:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):202:202 -> m
+    35:35:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    36:36:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):206:206 -> m
+    36:36:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    37:37:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):210:210 -> m
+    37:37:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    38:39:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):212:213 -> m
+    38:39:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    40:46:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):215:221 -> m
+    40:46:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    47:47:void com.github.tvbox.osc.player.IjkMediaPlayer.setDataSourceHeader(java.util.Map):223:223 -> m
+    47:47:void setDataSource(java.lang.String,java.util.Map):149 -> m
+    48:48:void setDataSource(java.lang.String,java.util.Map):150:150 -> m
     49:51:void xyz.doikki.videoplayer.ijk.IjkPlayer.setDataSource(java.lang.String,java.util.Map):59:61 -> m
-    49:51:void setDataSource(java.lang.String,java.util.Map):148 -> m
+    49:51:void setDataSource(java.lang.String,java.util.Map):152 -> m
     52:53:xyz.doikki.videoplayer.ijk.RawDataSourceProvider xyz.doikki.videoplayer.ijk.RawDataSourceProvider.create(android.content.Context,android.net.Uri):81:82 -> m
     52:53:void xyz.doikki.videoplayer.ijk.IjkPlayer.setDataSource(java.lang.String,java.util.Map):61 -> m
-    52:53:void setDataSource(java.lang.String,java.util.Map):148 -> m
+    52:53:void setDataSource(java.lang.String,java.util.Map):152 -> m
     54:54:xyz.doikki.videoplayer.ijk.RawDataSourceProvider xyz.doikki.videoplayer.ijk.RawDataSourceProvider.create(android.content.Context,android.net.Uri):85:85 -> m
     54:54:void xyz.doikki.videoplayer.ijk.IjkPlayer.setDataSource(java.lang.String,java.util.Map):61 -> m
-    54:54:void setDataSource(java.lang.String,java.util.Map):148 -> m
+    54:54:void setDataSource(java.lang.String,java.util.Map):152 -> m
     55:55:void xyz.doikki.videoplayer.ijk.IjkPlayer.setDataSource(java.lang.String,java.util.Map):62:62 -> m
-    55:55:void setDataSource(java.lang.String,java.util.Map):148 -> m
+    55:55:void setDataSource(java.lang.String,java.util.Map):152 -> m
     56:56:void xyz.doikki.videoplayer.ijk.IjkPlayer.setDataSource(java.lang.String,java.util.Map):74:74 -> m
-    56:56:void setDataSource(java.lang.String,java.util.Map):148 -> m
+    56:56:void setDataSource(java.lang.String,java.util.Map):152 -> m
     57:57:void xyz.doikki.videoplayer.ijk.IjkPlayer.setDataSource(java.lang.String,java.util.Map):77:77 -> m
-    57:57:void setDataSource(java.lang.String,java.util.Map):148 -> m
-    0:65535:void setOnTimedTextListener(tv.danmaku.ijk.media.player.IMediaPlayer$OnTimedTextListener):326:326 -> setOnTimedTextListener
+    57:57:void setDataSource(java.lang.String,java.util.Map):152 -> m
+    0:65535:void setOnTimedTextListener(tv.danmaku.ijk.media.player.IMediaPlayer$OnTimedTextListener):330:330 -> setOnTimedTextListener
     1:1:void setOptions():46:46 -> t
     2:3:com.github.tvbox.osc.bean.IJKCode com.github.tvbox.osc.api.ApiConfig.getCurrentIJKCode():1755:1756 -> t
     2:3:void setOptions():46 -> t
@@ -75068,45 +75068,45 @@ com.github.tvbox.osc.player.IjkMediaPlayer -> androidx.base.mp:
     17:20:void setOptions():76:79 -> t
     21:26:void setOptions():81:86 -> t
     27:27:void setOptions():88:88 -> t
-    28:29:void setOptions():91:92 -> t
-    30:30:void setOptions():94:94 -> t
-    1:3:java.lang.String buildDisplayName(java.lang.String,int,java.lang.String,java.lang.String):298:300 -> u
-    4:5:java.lang.String buildDisplayName(java.lang.String,int,java.lang.String,java.lang.String):302:303 -> u
-    6:6:java.lang.String buildDisplayName(java.lang.String,int,java.lang.String,java.lang.String):305:305 -> u
-    1:2:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):273:274 -> v
-    3:5:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):277:279 -> v
-    6:6:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):282:282 -> v
-    7:7:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):285:285 -> v
-    8:8:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):288:288 -> v
-    9:9:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):291:291 -> v
-    1:1:int getStreamType(java.lang.String):160:160 -> w
-    2:3:int getStreamType(java.lang.String):164:165 -> w
-    4:5:int getStreamType(java.lang.String):168:169 -> w
-    6:6:int getStreamType(java.lang.String):172:172 -> w
-    1:1:com.github.tvbox.osc.player.TrackInfo getTrackInfo():224:224 -> x
-    2:4:com.github.tvbox.osc.player.TrackInfo getTrackInfo():226:228 -> x
-    5:8:com.github.tvbox.osc.player.TrackInfo getTrackInfo():230:233 -> x
-    9:13:java.lang.String com.github.tvbox.osc.player.IjkMediaPlayer.processAudioName(java.lang.String):265:269 -> x
-    9:13:com.github.tvbox.osc.player.TrackInfo getTrackInfo():233 -> x
-    14:18:com.github.tvbox.osc.player.TrackInfo getTrackInfo():234:238 -> x
+    28:29:void setOptions():94:95 -> t
+    30:30:void setOptions():98:98 -> t
+    1:3:java.lang.String buildDisplayName(java.lang.String,int,java.lang.String,java.lang.String):302:304 -> u
+    4:5:java.lang.String buildDisplayName(java.lang.String,int,java.lang.String,java.lang.String):306:307 -> u
+    6:6:java.lang.String buildDisplayName(java.lang.String,int,java.lang.String,java.lang.String):309:309 -> u
+    1:2:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):277:278 -> v
+    3:5:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):281:283 -> v
+    6:6:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):286:286 -> v
+    7:7:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):289:289 -> v
+    8:8:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):292:292 -> v
+    9:9:java.lang.String getFriendlyLanguage(java.lang.String,java.lang.String):295:295 -> v
+    1:1:int getStreamType(java.lang.String):164:164 -> w
+    2:3:int getStreamType(java.lang.String):168:169 -> w
+    4:5:int getStreamType(java.lang.String):172:173 -> w
+    6:6:int getStreamType(java.lang.String):176:176 -> w
+    1:1:com.github.tvbox.osc.player.TrackInfo getTrackInfo():228:228 -> x
+    2:4:com.github.tvbox.osc.player.TrackInfo getTrackInfo():230:232 -> x
+    5:8:com.github.tvbox.osc.player.TrackInfo getTrackInfo():234:237 -> x
+    9:13:java.lang.String com.github.tvbox.osc.player.IjkMediaPlayer.processAudioName(java.lang.String):269:273 -> x
+    9:13:com.github.tvbox.osc.player.TrackInfo getTrackInfo():237 -> x
+    14:18:com.github.tvbox.osc.player.TrackInfo getTrackInfo():238:242 -> x
     19:19:java.util.List com.github.tvbox.osc.player.TrackInfo.getAudio():16:16 -> x
-    19:19:com.github.tvbox.osc.player.TrackInfo getTrackInfo():239 -> x
-    20:23:com.github.tvbox.osc.player.TrackInfo getTrackInfo():239:242 -> x
+    19:19:com.github.tvbox.osc.player.TrackInfo getTrackInfo():243 -> x
+    20:23:com.github.tvbox.osc.player.TrackInfo getTrackInfo():243:246 -> x
     24:24:void com.github.tvbox.osc.player.TrackInfo.addAudio(com.github.tvbox.osc.player.TrackInfoBean):37:37 -> x
-    24:24:com.github.tvbox.osc.player.TrackInfo getTrackInfo():244 -> x
-    25:30:com.github.tvbox.osc.player.TrackInfo getTrackInfo():246:251 -> x
+    24:24:com.github.tvbox.osc.player.TrackInfo getTrackInfo():248 -> x
+    25:30:com.github.tvbox.osc.player.TrackInfo getTrackInfo():250:255 -> x
     31:31:java.util.List com.github.tvbox.osc.player.TrackInfo.getSubtitle():41:41 -> x
-    31:31:com.github.tvbox.osc.player.TrackInfo getTrackInfo():252 -> x
-    32:35:com.github.tvbox.osc.player.TrackInfo getTrackInfo():252:255 -> x
+    31:31:com.github.tvbox.osc.player.TrackInfo getTrackInfo():256 -> x
+    32:35:com.github.tvbox.osc.player.TrackInfo getTrackInfo():256:259 -> x
     36:36:void com.github.tvbox.osc.player.TrackInfo.addSubtitle(com.github.tvbox.osc.player.TrackInfoBean):45:45 -> x
-    36:36:com.github.tvbox.osc.player.TrackInfo getTrackInfo():256 -> x
-    1:2:void setTrack(int):309:310 -> y
-    3:3:void setTrack(int):312:312 -> y
-    1:1:void setTrack(int,java.lang.String):316:316 -> z
-    2:3:void setTrack(int,java.lang.String):318:319 -> z
+    36:36:com.github.tvbox.osc.player.TrackInfo getTrackInfo():260 -> x
+    1:2:void setTrack(int):313:314 -> y
+    3:3:void setTrack(int):316:316 -> y
+    1:1:void setTrack(int,java.lang.String):320:320 -> z
+    2:3:void setTrack(int,java.lang.String):322:323 -> z
     4:5:void com.github.tvbox.osc.util.AudioTrackMemory.save(java.lang.String,int):32:33 -> z
-    4:5:void setTrack(int,java.lang.String):319 -> z
-    6:6:void setTrack(int,java.lang.String):321:321 -> z
+    4:5:void setTrack(int,java.lang.String):323 -> z
+    6:6:void setTrack(int,java.lang.String):325:325 -> z
 com.github.tvbox.osc.player.MyVideoView -> com.github.tvbox.osc.player.MyVideoView:
     master.flame.danmaku.ui.widget.DanmakuView danmuView -> x
     1:1:void <init>(android.content.Context):20:20 -> <init>
@@ -75786,45 +75786,45 @@ com.github.tvbox.osc.player.controller.VodController -> com.github.tvbox.osc.pla
     40:40:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(3)"]}
     41:41:java.util.List com.github.tvbox.osc.player.TrackInfo.getAudio():16:16 -> k
-    41:41:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):330 -> k
+    41:41:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):334 -> k
     41:41:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     41:41:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     41:41:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
     41:41:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(5)"]}
-    42:43:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):330:331 -> k
+    42:43:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):334:335 -> k
     42:43:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     42:43:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     42:43:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
     42:43:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(4)"]}
     44:45:java.lang.Integer com.github.tvbox.osc.util.AudioTrackMemory.ijkLoad(java.lang.String):47:48 -> k
-    44:45:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):331 -> k
+    44:45:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):335 -> k
     44:45:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     44:45:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     44:45:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
     44:45:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(5)"]}
-    46:46:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):332:332 -> k
+    46:46:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):336:336 -> k
     46:46:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     46:46:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     46:46:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
     46:46:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(4)"]}
     47:47:java.util.List com.github.tvbox.osc.player.TrackInfo.getAudio():16:16 -> k
-    47:47:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):333 -> k
+    47:47:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):337 -> k
     47:47:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     47:47:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     47:47:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
     47:47:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(5)"]}
-    48:49:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):333:334 -> k
+    48:49:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):337:338 -> k
     48:49:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     48:49:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     48:49:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
     48:49:void onPlayStateChanged(int):1410 -> k
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(4)"]}
-    50:50:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):337:337 -> k
+    50:50:void com.github.tvbox.osc.player.IjkMediaPlayer.loadDefaultTrack(com.github.tvbox.osc.player.TrackInfo,java.lang.String):341:341 -> k
     50:50:void com.github.tvbox.osc.ui.fragment.PlayFragment.initSubtitleView():857 -> k
     50:50:void com.github.tvbox.osc.ui.fragment.PlayFragment.access$2200(com.github.tvbox.osc.ui.fragment.PlayFragment):135 -> k
     50:50:void com.github.tvbox.osc.ui.fragment.PlayFragment$4.prepared():405 -> k
@@ -88848,6 +88848,7 @@ com.github.tvbox.osc.ui.dialog.TipDialog -> androidx.base.bc0:
     1:10:void <init>(android.content.Context,java.lang.String,java.lang.String,java.lang.String,com.github.tvbox.osc.ui.dialog.TipDialog$OnListener):17:26 -> <init>
     11:11:void <init>(android.content.Context,java.lang.String,java.lang.String,java.lang.String,com.github.tvbox.osc.ui.dialog.TipDialog$OnListener):32:32 -> <init>
     12:12:void <init>(android.content.Context,java.lang.String,java.lang.String,java.lang.String,com.github.tvbox.osc.ui.dialog.TipDialog$OnListener):38:38 -> <init>
+    13:13:void <init>(android.content.Context,java.lang.String,java.lang.String,java.lang.String,com.github.tvbox.osc.ui.dialog.TipDialog$OnListener):46:46 -> <init>
 com.github.tvbox.osc.ui.dialog.TipDialog$1 -> androidx.base.bc0$a:
     com.github.tvbox.osc.ui.dialog.TipDialog$OnListener val$listener -> a
     0:65535:void <init>(com.github.tvbox.osc.ui.dialog.TipDialog,com.github.tvbox.osc.ui.dialog.TipDialog$OnListener):26:26 -> <init>
@@ -88860,7 +88861,11 @@ com.github.tvbox.osc.ui.dialog.TipDialog$3 -> androidx.base.bc0$c:
     com.github.tvbox.osc.ui.dialog.TipDialog$OnListener val$listener -> a
     0:65535:void <init>(com.github.tvbox.osc.ui.dialog.TipDialog,com.github.tvbox.osc.ui.dialog.TipDialog$OnListener):38:38 -> <init>
     0:65535:void onCancel(android.content.DialogInterface):41:41 -> onCancel
-com.github.tvbox.osc.ui.dialog.TipDialog$OnListener -> androidx.base.bc0$d:
+com.github.tvbox.osc.ui.dialog.TipDialog$4 -> androidx.base.bc0$d:
+    android.widget.TextView val$leftBtn -> a
+    0:65535:void <init>(com.github.tvbox.osc.ui.dialog.TipDialog,android.widget.TextView):46:46 -> <init>
+    0:65535:void onShow(android.content.DialogInterface):49:49 -> onShow
+com.github.tvbox.osc.ui.dialog.TipDialog$OnListener -> androidx.base.bc0$e:
     void left() -> a
     void right() -> b
 com.github.tvbox.osc.ui.dialog.XWalkInitDialog -> androidx.base.ff0:
