@@ -41,6 +41,14 @@ public class TipDialog extends BaseDialog {
                 listener.cancel();
             }
         });
+        // TV 遥控器适配：弹窗显示时把初始焦点放到左侧安全选项（如"稍后重启"），
+        // 否则遥控器方向键焦点进不到按钮、OK 键无响应；误按确认也不会触发危险操作（如立即重启）
+        setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface dialog) {
+                leftBtn.requestFocus();
+            }
+        });
     }
 
     public interface OnListener {

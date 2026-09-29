@@ -86,12 +86,16 @@ public class IjkMediaPlayer extends IjkPlayer {
             mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "threads", "1");
         }else{
             LOG.i("echo-type-点播");
-            // 缓存时长保持 3 秒（原版值）。实测 15 秒会触发 ijkplayer 缓存超限丢包机制——
-            // 它丢包时不区分音频，音频包被丢直接造成缺音/杂音（用户 A/B 实测确认）
-            mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max_cached_duration", 3000);
+            // 缓存 15 秒抗网络抖动（20260929 恢复）：
+            // 此前把杂音归因于 15000 是误判——当时 A/B 对照的两组包都带着"跨源兜底不终止"的
+            // CPU 争抢 bug（真凶已修，见 PlayFragment.resetCrossSourceState）。
+            // 跨源修复后实测 30/60 帧均无杂音，恢复 15000 提升流畅度。
+            // 注意：若本包出现新的杂音/缺音，则说明 15000 的缓存超限丢包确有副作用，回退 3000 即可
+            mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "max_cached_duration", 15000);
             mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_FORMAT, "infbuf", 0);
-            // 软解码线程保持 2（原版值）：4 线程会加剧 CPU 竞争挤占音频线程
-            mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "threads", "2");
+            // 软解码 4 线程（20260929 恢复）：跨源后台搜索已修复，CPU 有余量，
+            // 4 线程提升高分辨率片源解码流畅度
+            mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "threads", "4");
         }
 //        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "sync-av-start", 1);//强制音画同步
     }
