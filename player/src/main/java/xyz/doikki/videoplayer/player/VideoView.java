@@ -409,12 +409,14 @@ public class VideoView<P extends AbstractPlayer> extends FrameLayout
      * 释放播放器
      */
     public void release() {
+        // 加固：原实现整体包在 !isInIdleState() 里，IDLE 状态下即使 mMediaPlayer
+        // 非空（如 setUrl 后 prepareDataSource 失败的实例）也不会被释放，造成泄漏。
+        // 播放器实例只要存在就必须释放；其余清理保留原状态判断
+        if (mMediaPlayer != null) {
+            mMediaPlayer.release();
+            mMediaPlayer = null;
+        }
         if (!isInIdleState()) {
-            //释放播放器
-            if (mMediaPlayer != null) {
-                mMediaPlayer.release();
-                mMediaPlayer = null;
-            }
             //释放renderView
             if (mRenderView != null) {
                 mPlayerContainer.removeView(mRenderView.getView());

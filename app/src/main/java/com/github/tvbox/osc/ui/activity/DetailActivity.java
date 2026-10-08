@@ -498,12 +498,14 @@ public class DetailActivity extends BaseActivity {
 
                     seriesAdapter.getData().get(vodInfo.playIndex).selected = true;
                     seriesAdapter.notifyItemChanged(vodInfo.playIndex);
-                    //选集全屏 想选集不全屏的注释下面一行
-                    if (showPreview && !fullWindows && previewVodInfo != null && TextUtils.equals(vodInfo.playFlag, previewVodInfo.playFlag) && playFragment.getPlayer().isPlaying()) enterFullPreview();
                     if (!showPreview || reload) {
                         jumpToPlay();
                         firstReverse=false;
                     }
+                    // 选集后总是进入全屏（原设计意图即"选集全屏"）。
+                    // 原先要求预览"正在播放"才全屏：预览尚未起播/播放失败时点选集会停在左上角小窗；
+                    // 且 getPlayer() 可能为 null 直接 NPE 中断本次点击处理（右侧状态随之错乱）
+                    if (showPreview && !fullWindows) enterFullPreview();
                 }
             }
         });

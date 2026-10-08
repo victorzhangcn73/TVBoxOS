@@ -2522,34 +2522,39 @@ public class PlayFragment extends BaseLazyFragment {
     }
 
     void stopLoadWebView(boolean destroy) {
-        if (mActivity == null) return;
-        if(!isAdded())return;
-        requireActivity().runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        // 泄漏修复：原实现开头有 mActivity==null / !isAdded() 两道守卫，
+        // 而 onDestroyView 销毁时这两个条件恰好已失效 → WebView 永远不被销毁。
+        // 带音视频的解析页/登录页因此继续出声（退出播放后声音还在），
+        // 并占住音频通道导致下次播放无声、需杀后台恢复。
+        // WebView 销毁不依赖 Activity 引用，改为直接执行；仅保证在主线程操作
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            mHandler.post(() -> destroyWebViewsNow(destroy));
+            return;
+        }
+        destroyWebViewsNow(destroy);
+    }
 
-                if (mXwalkWebView != null) {
-                    mXwalkWebView.stopLoading();
-                    mXwalkWebView.loadUrl("about:blank");
-                    if (destroy) {
-                        mXwalkWebView.clearCache(true);
-                        mXwalkWebView.removeAllViews();
-                        mXwalkWebView.onDestroy();
-                        mXwalkWebView = null;
-                    }
-                }
-                if (mSysWebView != null) {
-                    mSysWebView.stopLoading();
-                    mSysWebView.loadUrl("about:blank");
-                    if (destroy) {
-                        mSysWebView.clearCache(true);
-                        mSysWebView.removeAllViews();
-                        mSysWebView.destroy();
-                        mSysWebView = null;
-                    }
-                }
+    private void destroyWebViewsNow(boolean destroy) {
+        if (mXwalkWebView != null) {
+            mXwalkWebView.stopLoading();
+            mXwalkWebView.loadUrl("about:blank");
+            if (destroy) {
+                mXwalkWebView.clearCache(true);
+                mXwalkWebView.removeAllViews();
+                mXwalkWebView.onDestroy();
+                mXwalkWebView = null;
             }
-        });
+        }
+        if (mSysWebView != null) {
+            mSysWebView.stopLoading();
+            mSysWebView.loadUrl("about:blank");
+            if (destroy) {
+                mSysWebView.clearCache(true);
+                mSysWebView.removeAllViews();
+                mSysWebView.destroy();
+                mSysWebView = null;
+            }
+        }
     }
 
     boolean checkVideoFormat(String url) {

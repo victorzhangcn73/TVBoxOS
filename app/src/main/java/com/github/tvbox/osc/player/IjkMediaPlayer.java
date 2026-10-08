@@ -330,6 +330,16 @@ public class IjkMediaPlayer extends IjkPlayer {
     public void loadDefaultTrack(TrackInfo trackInfo,String playKey) {
         if(trackInfo!=null && trackInfo.getAudio().size()>1){
             Integer trackIndex = memory.ijkLoad(playKey);
+            // 防脏数据：校验记忆的音轨索引在当前流的音轨列表里确实存在。
+            // 异常会话（播放失败中途）可能保存过无效索引，直接 selectTrack 会选中
+            // 非音轨流导致"播放没有声音"；校验失败则回退到第一音轨
+            if (trackIndex != null && trackIndex != -1) {
+                boolean valid = false;
+                for (TrackInfoBean a : trackInfo.getAudio()) {
+                    if (a.index == trackIndex) { valid = true; break; }
+                }
+                if (!valid) trackIndex = -1;
+            }
             if (trackIndex == -1) {
                 int firsIndex=trackInfo.getAudio().get(0).index;
                 setTrack(firsIndex);

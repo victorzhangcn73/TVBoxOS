@@ -314,6 +314,10 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
             vodInfoList.add(vodInfo);
         }
         historyAdapter.setNewData(vodInfoList);
+        // TV 焦点修复：历史为空时隐藏这一行。
+        // 空 TvRecyclerView 内没有可聚焦子项，遥控器"下键"的焦点搜索会卡在这里，
+        // 导致菜单区按下键到不了推荐区；GONE 后焦点直接落到 tvHotList
+        tvHistoryList.setVisibility(vodInfoList.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void initHomeHotVod(HomeHotVodAdapter adapter) {
