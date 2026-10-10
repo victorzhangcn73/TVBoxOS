@@ -69,8 +69,19 @@ public class IjkMediaPlayer extends IjkPlayer {
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", 1);
 
         // 视频像素输出格式：默认 RV16(RGB565) 色深不足导致画面灰淡、发白；
-        // 改为 RV32(ARGB 8888) 真彩色输出，色彩/对比度恢复正常
+        // 改为 RV32(ARGB 8888) 真彩色输出（仅软解转换路径使用；硬解直出时被忽略）
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "overlay-format", tv.danmaku.ijk.media.player.IjkMediaPlayer.SDL_FCC_RV32);
+
+        // 硬解直出渲染（画面灰白根因修复）：默认硬解码组只有 mediacodec=1 没有 auto-render，
+        // 硬解帧仍被拷出经 ImageConverter 软件转 RGB32，色彩范围处理失误 → 画面灰白、
+        // 亮度偏高、色淡。开启 auto-render 后解码直接输出 Surface，色彩走硬件显示管线，
+        // 与其他播放器一致，且省去每帧 CPU 转换（对音频播放也有利）。
+        // 仅在 mediacodec=1（硬解码）时生效；软解码无影响
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "mediacodec-auto-render", 1);
+        // 分辨率变化时重建 Surface 渲染，防止直出模式下切集/换清晰度后黑屏
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "mediacodec-handle-resolution-change", 1);
+        // 竖屏视频自动旋转，直出模式下没有软解路径的旋转处理，需解码器层面支持
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "mediacodec-auto-rotate", 1);
 
         //开启内置字幕
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "subtitle", 1);

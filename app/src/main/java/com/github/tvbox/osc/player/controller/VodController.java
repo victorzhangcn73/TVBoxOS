@@ -1287,9 +1287,6 @@ public class VodController extends BaseController {
     private int simSeekPosition = 0;
     private long simSlideOffset = 0;
     private long lastSlideTime = 0;
-    private int simBasePosition = 0; // 本次连按序列的起始位置
-    private int lastSeekTarget = -1; // 上一次实际 seek 的目标位置
-    private long lastSeekTargetTime = 0;
 
     public void tvSlideStop() {
         if (!simSlideStart)
@@ -1297,8 +1294,6 @@ public class VodController extends BaseController {
         mControlWrapper.seekTo(simSeekPosition);
         if (!mControlWrapper.isPlaying())
             mControlWrapper.start();
-        lastSeekTarget = simSeekPosition;
-        lastSeekTargetTime = System.currentTimeMillis();
         simSlideStart = false;
         simSeekPosition = 0;
         simSlideOffset = 0;
@@ -1312,17 +1307,9 @@ public class VodController extends BaseController {
         final int baseSkip = 10000; // 基础跳转10秒
         final float accelerationFactor = 2.0f; // 连续操作时的加速因子
         final long threshold = 800; // 操作间隔阈值800ms
-        final long targetKeepMs = 3000; // seek 后缓冲期间位置回报滞后，3 秒内继续按键时从上次 seek 目标累加，保证"按几下进几步"
 
         if (!simSlideStart) {
             simSlideStart = true;
-            if (lastSeekTarget >= 0 && currentTime - lastSeekTargetTime <= targetKeepMs) {
-                // 上一次 seek 可能仍在缓冲、getCurrentPosition 尚未到位，从目标位置继续累加
-                simBasePosition = lastSeekTarget;
-            } else {
-                simBasePosition = safeTimeMs(mControlWrapper.getCurrentPosition());
-            }
-            lastSeekTarget = -1;
             simSlideOffset = (long) baseSkip * dir;
         } else {
             if (currentTime - lastSlideTime <= threshold) {
@@ -1333,8 +1320,12 @@ public class VodController extends BaseController {
         }
         lastSlideTime = currentTime;
         int currentPosition = safeTimeMs(mControlWrapper.getCurrentPosition());
-        int position = (int) (simBasePosition + simSlideOffset);
-        if (position > duration) position = duration;
+        int position = (int) (currentPosition + simSlideOffset);
+        // 根治：目标不允许到达片尾 EOF。原版 clamp 到 duration，seekTo(EOF) 会让
+        // ijkplayer 挂起——表现为"拖到片尾实际还在片头、黑屏卡住不触发播完事件"。
+        // 保留 1 秒余量让播放自然触发 STATE_PLAYBACK_COMPLETED
+        int maxSeek = duration > 1500 ? duration - 1000 : 0;
+        if (position > maxSeek) position = maxSeek;
         if (position < 0) position = 0;
         updateSeekUI(currentPosition, position, duration);
         simSeekPosition = position;
