@@ -85,6 +85,11 @@ public class IjkMediaPlayer extends IjkPlayer {
 
         //开启内置字幕
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "subtitle", 1);
+        // 精确 seek（快进定位准的根治）：默认 fastseek 模式 seek 直接落到目标之前最近的
+        // 关键帧，互联网片源 GOP 常达十几~几十秒 → "拖动一分钟实际只快进十几秒"
+        // （永远滞后不超前）。开启后从关键帧解码补齐到目标帧，落点精确，
+        // 代价是 seek 响应稍慢一点（点播完全可接受）。后写覆盖源配置的 enable-accurate-seek=0
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "enable-accurate-seek", 1);
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_FORMAT, "dns_cache_clear", 1);
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_FORMAT, "dns_cache_timeout", -1);
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_FORMAT,"safe",0);

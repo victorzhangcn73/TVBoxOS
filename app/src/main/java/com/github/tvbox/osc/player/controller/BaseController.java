@@ -314,7 +314,10 @@ public abstract class BaseController extends BaseVideoController implements Gest
         int duration = PlayerUtils.safeTimeMs(mControlWrapper.getDuration());
         int currentPosition = PlayerUtils.safeTimeMs(mControlWrapper.getCurrentPosition());
         int position = (int) (deltaX / width * 120000 + currentPosition);
-        if (position > duration) position = duration;
+        // EOF 保护：与遥控器快进路径一致，seek 目标不允许到达片尾（seekTo(EOF) 会挂起
+        // 导致黑屏卡住），保留 1 秒余量让播放自然触发播完事件
+        int maxSeek = duration > 1500 ? duration - 1000 : 0;
+        if (position > maxSeek) position = maxSeek;
         if (position < 0) position = 0;
         for (Map.Entry<IControlComponent, Boolean> next : mControlComponents.entrySet()) {
             IControlComponent component = next.getKey();
