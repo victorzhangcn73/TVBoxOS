@@ -76,12 +76,13 @@ public class IjkMediaPlayer extends IjkPlayer {
         // 硬解帧仍被拷出经 ImageConverter 软件转 RGB32，色彩范围处理失误 → 画面灰白、
         // 亮度偏高、色淡。开启 auto-render 后解码直接输出 Surface，色彩走硬件显示管线，
         // 与其他播放器一致，且省去每帧 CPU 转换（对音频播放也有利）。
-        // 仅在 mediacodec=1（硬解码）时生效；软解码无影响
-        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "mediacodec-auto-render", 1);
+        // 注意：mediacodec 系列是 ffplay 层选项，必须用 OPT_CATEGORY_PLAYER(4)——
+        // 与源配置 mediacodec=1 的类别一致；设成 CODEC(2) 会进 avcodec 表被忽略不生效
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-auto-render", 1);
         // 分辨率变化时重建 Surface 渲染，防止直出模式下切集/换清晰度后黑屏
-        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "mediacodec-handle-resolution-change", 1);
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-handle-resolution-change", 1);
         // 竖屏视频自动旋转，直出模式下没有软解路径的旋转处理，需解码器层面支持
-        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "mediacodec-auto-rotate", 1);
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-auto-rotate", 1);
 
         //开启内置字幕
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "subtitle", 1);
