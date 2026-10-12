@@ -1346,6 +1346,7 @@ public class VodController extends BaseController {
         @Override
         public void run() {
             seekFeedbackActive = false; // 兜底：个别流无渲染恢复消息时最多显示 10 秒
+            mPlayLoadNetSpeed.setVisibility(GONE);
         }
     };
 
@@ -1359,6 +1360,8 @@ public class VodController extends BaseController {
 
     private void cancelSeekFeedback() {
         seekFeedbackActive = false;
+        // 播放恢复后网速文本不再常显（原版行为：仅在准备中/缓冲中显示）
+        mPlayLoadNetSpeed.setVisibility(GONE);
         mHandler.removeCallbacks(seekFeedbackTimeoutRunnable);
     }
 
