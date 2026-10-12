@@ -18,11 +18,11 @@ public abstract class AbstractPlayer {
     public static final int MEDIA_INFO_RENDERING_START = 3;
 
     /**
-     * seek 后新画面开始渲染（ijkplayer 专有消息 10100）。
+     * seek 后新画面开始渲染（ijkplayer 消息，数值以 IMediaPlayer 定义为准=10008）。
      * 精确 seek 时拉到数据即发 BUFFERING_END，但解码仍在补齐到目标点、
      * 画面未恢复；此消息是"画面真正恢复"的唯一可靠信号
      */
-    public static final int MEDIA_INFO_VIDEO_SEEK_RENDERING_START = 10100;
+    public static final int MEDIA_INFO_VIDEO_SEEK_RENDERING_START = 10008;
 
     /**
      * 缓冲开始

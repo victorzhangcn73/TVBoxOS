@@ -1424,6 +1424,7 @@ public class VodController extends BaseController {
                 break;
             case VideoView.STATE_PAUSED:
                 cancelBufferWatchdog();
+                cancelSeekFeedback();
                 mTopRoot1.setVisibility(GONE);
 //                mTopRoot2.setVisibility(GONE);
                 mPlayLoadNetSpeedRightTop.setVisibility(GONE);
