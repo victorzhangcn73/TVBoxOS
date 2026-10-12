@@ -271,6 +271,9 @@ public class VodController extends BaseController {
             if (videoPlayState == VideoView.STATE_PREPARING || videoPlayState == VideoView.STATE_BUFFERING) {
                 int bufferPercent = mControlWrapper.getBufferedPercentage();
                 mPlayLoadNetSpeed.setText("缓冲中 " + bufferPercent + "% · " + speed);
+            } else if (seekFeedbackActive) {
+                // 精确 seek 补齐期间（BUFFERED）保持"跳转中…"不被网速文本覆盖
+                mPlayLoadNetSpeed.setText("跳转中…");
             } else {
                 mPlayLoadNetSpeed.setText(speed);
             }
@@ -1190,6 +1193,7 @@ public class VodController extends BaseController {
     private void finishSeekBarTracking() {
         keepSeekBarActive();
         long newPosition = getSeekBarPosition(mSeekBar.getProgress());
+        showSeekFeedback();
         mControlWrapper.seekTo(newPosition);
         mIsDragging = false;
         mSeekBarKeyTracking = false;
@@ -1291,6 +1295,7 @@ public class VodController extends BaseController {
     public void tvSlideStop() {
         if (!simSlideStart)
             return;
+        showSeekFeedback();
         mControlWrapper.seekTo(simSeekPosition);
         if (!mControlWrapper.isPlaying())
             mControlWrapper.start();
@@ -1329,6 +1334,38 @@ public class VodController extends BaseController {
         if (position < 0) position = 0;
         updateSeekUI(currentPosition, position, duration);
         simSeekPosition = position;
+    }
+
+    // ==================== 拖动/跳转后的"跳转中"反馈 ====================
+    // 精确 seek 时长：拉到关键帧数据即发 BUFFERING_END（提示若只挂在 BUFFERING 上
+    // 会提前消失），但解码仍在补齐到目标点、画面未恢复，出现静默卡顿。
+    // 处理：seek 发起即显示"跳转中…"，直到画面真正恢复
+    // （VideoView 监听 MEDIA_INFO_VIDEO_SEEK_RENDERING_START 转入 STATE_PLAYING）
+    private boolean seekFeedbackActive = false;
+    private final Runnable seekFeedbackTimeoutRunnable = new Runnable() {
+        @Override
+        public void run() {
+            seekFeedbackActive = false; // 兜底：个别流无渲染恢复消息时最多显示 10 秒
+        }
+    };
+
+    private void showSeekFeedback() {
+        seekFeedbackActive = true;
+        mPlayLoadNetSpeed.setText("跳转中…");
+        mPlayLoadNetSpeed.setVisibility(VISIBLE);
+        mHandler.removeCallbacks(seekFeedbackTimeoutRunnable);
+        mHandler.postDelayed(seekFeedbackTimeoutRunnable, 10000);
+    }
+
+    private void cancelSeekFeedback() {
+        seekFeedbackActive = false;
+        mHandler.removeCallbacks(seekFeedbackTimeoutRunnable);
+    }
+
+    /** 手势滑动松手发起 seek（BaseController 回调） */
+    @Override
+    protected void onSeekInitiated() {
+        showSeekFeedback();
     }
 
     @Override
@@ -1371,9 +1408,11 @@ public class VodController extends BaseController {
         switch (playState) {
             case VideoView.STATE_IDLE:
                 cancelBufferWatchdog();
+                cancelSeekFeedback();
                 break;
             case VideoView.STATE_PLAYING:
                 cancelBufferWatchdog();
+                cancelSeekFeedback();
                 // 通知 Fragment：播放已实际恢复（跨源兜底链路在此终止）
                 try {
                     listener.onPlaybackResumed();
@@ -1392,6 +1431,7 @@ public class VodController extends BaseController {
                 break;
             case VideoView.STATE_ERROR:
                 cancelBufferWatchdog();
+                cancelSeekFeedback();
                 listener.errReplay();
                 break;
             case VideoView.STATE_PREPARED:
@@ -1402,7 +1442,14 @@ public class VodController extends BaseController {
                 break;
             case VideoView.STATE_BUFFERED:
                 cancelBufferWatchdog();
-                mPlayLoadNetSpeed.setVisibility(GONE);
+                // 精确 seek 补齐期间状态停在 BUFFERED 但画面未恢复，保持"跳转中"提示；
+                // 非拖动场景（正常网络缓冲）仍按原逻辑隐藏
+                if (seekFeedbackActive) {
+                    mPlayLoadNetSpeed.setText("跳转中…");
+                    mPlayLoadNetSpeed.setVisibility(VISIBLE);
+                } else {
+                    mPlayLoadNetSpeed.setVisibility(GONE);
+                }
                 break;
             case VideoView.STATE_PREPARING:
             case VideoView.STATE_BUFFERING:
@@ -1419,6 +1466,7 @@ public class VodController extends BaseController {
                 break;
             case VideoView.STATE_PLAYBACK_COMPLETED:
                 cancelBufferWatchdog();
+                cancelSeekFeedback();
                 listener.playNext(true);
                 break;
         }

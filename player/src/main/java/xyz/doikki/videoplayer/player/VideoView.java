@@ -598,6 +598,9 @@ public class VideoView<P extends AbstractPlayer> extends FrameLayout
                 setPlayState(STATE_PLAYING);
                 mPlayerContainer.setKeepScreenOn(true);
                 break;
+            case AbstractPlayer.MEDIA_INFO_VIDEO_SEEK_RENDERING_START: // seek 补齐完成，新画面恢复渲染
+                setPlayState(STATE_PLAYING);
+                break;
             case AbstractPlayer.MEDIA_INFO_VIDEO_ROTATION_CHANGED:
                 if (mRenderView != null) mRenderView.setVideoRotation(extra);
                 break;

@@ -333,6 +333,11 @@ public abstract class BaseController extends BaseVideoController implements Gest
 
     }
 
+    /** 手势滑动 seek 发起回调（松手实际 seekTo 前），子类可覆写显示跳转反馈 */
+    protected void onSeekInitiated() {
+
+    }
+
     protected void slideToChangeBrightness(float deltaY) {
         Activity activity = PlayerUtils.scanForActivity(getContext());
         if (activity == null) return;
@@ -394,6 +399,7 @@ public abstract class BaseController extends BaseVideoController implements Gest
                 case MotionEvent.ACTION_UP:
                     stopSlide();
                     if (mSeekPosition > 0) {
+                        onSeekInitiated();
                         mControlWrapper.seekTo(mSeekPosition);
                         mSeekPosition = 0;
                     }
