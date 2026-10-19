@@ -68,9 +68,15 @@ public class IjkMediaPlayer extends IjkPlayer {
         // 解码/渲染跟不上时丢视频帧保音频：音频队列不被挤占，避免出现电流杂音
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "framedrop", 1);
 
-        // 视频像素输出格式：默认 RV16(RGB565) 色深不足导致画面灰淡、发白；
-        // 改为 RV32(ARGB 8888) 真彩色输出（仅软解转换路径使用；硬解直出时被忽略）
-        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "overlay-format", tv.danmaku.ijk.media.player.IjkMediaPlayer.SDL_FCC_RV32);
+        // 视频像素输出格式（软解色彩灰淡的根治）：此前用 RV32=swscale 软件 YUV→RGB 转换，
+        // limited range(16-235)→full range(0-255) 的扩展处理失误 → 黑不黑、白不白，
+        // 表现为画面灰淡、亮度偏高（手机走硬解直出正常、电视软解/硬解回退时灰淡的原因）。
+        // 改为 YV12：软解 YUV 数据直接写入 Surface 不做软件转换，色彩范围/矩阵由系统
+        // 显示合成层统一处理——与硬解直出、ExoPlayer、系统播放器同一条色彩管线，
+        // 所有解码路径色彩一致；且每帧免掉 RGB 转换，性能开销更低。
+        // 硬解 auto-render 直出时本选项被忽略；硬解失败自动回退软解时同样走 YV12，一并覆盖。
+        // 注意：个别老设备若出现花屏/黑屏（ANativeWindow YV12 写入兼容性），回退 RV32 即可
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "overlay-format", tv.danmaku.ijk.media.player.IjkMediaPlayer.SDL_FCC_YV12);
 
         // 硬解直出渲染（画面灰白根因修复）：默认硬解码组只有 mediacodec=1 没有 auto-render，
         // 硬解帧仍被拷出经 ImageConverter 软件转 RGB32，色彩范围处理失误 → 画面灰白、
