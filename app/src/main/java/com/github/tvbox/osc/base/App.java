@@ -65,8 +65,14 @@ public class App extends MultiDexApplication {
         // Hawk
         Hawk.init(this).build();
         Hawk.put(HawkConfig.DEBUG_OPEN, false);
-        if (!Hawk.contains(HawkConfig.PLAY_TYPE)) {
-            Hawk.put(HawkConfig.PLAY_TYPE, 1);
+        // 全局默认播放器出厂值改为 EXO(2)：体验优先（硬解、分片流 seek 快）。
+        // 旧版本设备若已存过 PLAY_TYPE（原默认 1=IJK），一次性迁移到 EXO；
+        // 迁移后用户仍可在 设置→播放器选择 随时改回 IJK，之后不再强制。
+        if (!Hawk.contains(HawkConfig.PLAY_TYPE_EXO_MIGRATED)) {
+            Hawk.put(HawkConfig.PLAY_TYPE, 2);
+            Hawk.put(HawkConfig.PLAY_TYPE_EXO_MIGRATED, true);
+        } else if (!Hawk.contains(HawkConfig.PLAY_TYPE)) {
+            Hawk.put(HawkConfig.PLAY_TYPE, 2);
         }
     }
 

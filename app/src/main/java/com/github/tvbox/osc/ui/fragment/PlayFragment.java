@@ -349,7 +349,7 @@ public class PlayFragment extends BaseLazyFragment {
 
             @Override
             public void errReplay() {
-                errorWithRetry("视频播放出错", false);
+                errorWithRetry("播放失败，已自动重试换播放器/线路；可长按播放器按钮手动换播放器，或手动换线路/换源", false);
             }
 
             @Override
@@ -1148,7 +1148,7 @@ public class PlayFragment extends BaseLazyFragment {
         }
         try {
             if (!mVodPlayerCfg.has("pl")) {
-                mVodPlayerCfg.put("pl", (sourceBean.getPlayerType() == -1) ? (int)Hawk.get(HawkConfig.PLAY_TYPE, 1) : sourceBean.getPlayerType());
+                mVodPlayerCfg.put("pl", (sourceBean.getPlayerType() == -1) ? (int)Hawk.get(HawkConfig.PLAY_TYPE, 2) : sourceBean.getPlayerType());
             }
             if (!mVodPlayerCfg.has("pr")) {
                 mVodPlayerCfg.put("pr", Hawk.get(HawkConfig.PLAY_RENDER, 0));
@@ -1376,6 +1376,9 @@ public class PlayFragment extends BaseLazyFragment {
                 allowSwitchPlayer = false;
                 if (!switchSkipped) {
                     autoSwitchedPlayerType = playerType;
+                    // 自动换播放器必须可见：EXO 放不出的源自动落 IJK，用户要知道发生了什么
+                    int newType = (playerType == 1) ? 2 : (playerType == 2) ? 1 : playerType;
+                    setTip("播放失败，自动切换" + PlayerHelper.getPlayerName(newType) + "重试", true, false);
                     stopParse();
                     initParseLoadFound();
                     if(mVideoView!=null) mVideoView.release();
