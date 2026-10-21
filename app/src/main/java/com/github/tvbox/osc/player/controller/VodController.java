@@ -268,13 +268,34 @@ public class VodController extends BaseController {
             String speed = PlayerHelper.getDisplaySpeed(mSpeed,false);
             String speedBps = PlayerHelper.getDisplaySpeedBps(mSpeed,true);
             mPlayLoadNetSpeedRightTop.setText(speedBps);
+            // ==== seek"跳转中"收尾与显示（物理信号版，所有源/所有通路一致）====
+            // 收尾信号：播放头越过 seek 目标 = 画面必然已恢复。此前依赖解码器消息
+            // （MEDIA_INFO_VIDEO_SEEK_RENDERING_START 部分流不发，状态卡在 BUFFERED）
+            // 和 10 秒死兜底——造成"画面已跳转提示还挂着"与"提示先消失后黑屏"两种不同步
+            if (seekFeedbackActive) {
+                if (SystemClock.elapsedRealtime() - seekFeedbackStartAt > SEEK_FEEDBACK_MAX_MS) {
+                    cancelSeekFeedback(); // 极端异常 30 秒兜底
+                } else if (videoPlayState == VideoView.STATE_PAUSED
+                        && SystemClock.elapsedRealtime() - seekFeedbackStartAt > 1000) {
+                    // 暂停中拖动：不会恢复播放，物理信号不会来，1 秒后收尾
+                    cancelSeekFeedback();
+                } else if (isSeekRenderRecovered()) {
+                    cancelSeekFeedback();
+                }
+            }
             // 缓冲/加载阶段同步显示缓冲百分比，让画面有变化、避免看起来像死机
             if (videoPlayState == VideoView.STATE_PREPARING || videoPlayState == VideoView.STATE_BUFFERING) {
                 int bufferPercent = mControlWrapper.getBufferedPercentage();
                 mPlayLoadNetSpeed.setText("缓冲中 " + bufferPercent + "% · " + speed);
             } else if (seekFeedbackActive) {
-                // 精确 seek 补齐期间（BUFFERED）保持"跳转中…"不被网速文本覆盖
-                mPlayLoadNetSpeed.setText("跳转中…");
+                if (SystemClock.elapsedRealtime() - seekFeedbackStartAt <= SEEK_FEEDBACK_DEGRADE_MS) {
+                    mPlayLoadNetSpeed.setText("跳转中…");
+                } else {
+                    // 补齐超过 10 秒的慢跳转：显示降级为缓冲信息（视觉连续，
+                    // 不再出现"提示凭空消失后黑屏"）
+                    int bufferPercent = mControlWrapper.getBufferedPercentage();
+                    mPlayLoadNetSpeed.setText("缓冲中 " + bufferPercent + "% · " + speed);
+                }
             } else {
                 mPlayLoadNetSpeed.setText(speed);
             }
@@ -1392,20 +1413,25 @@ public class VodController extends BaseController {
     // 处理：seek 发起即显示"跳转中…"，直到画面真正恢复
     // （VideoView 监听 MEDIA_INFO_VIDEO_SEEK_RENDERING_START 转入 STATE_PLAYING）
     private boolean seekFeedbackActive = false;
-    private final Runnable seekFeedbackTimeoutRunnable = new Runnable() {
-        @Override
-        public void run() {
-            seekFeedbackActive = false; // 兜底：个别流无渲染恢复消息时最多显示 10 秒
-            mPlayLoadNetSpeed.setVisibility(GONE);
-        }
-    };
+    private long seekFeedbackStartAt = 0;
+    // "跳转中…"超过 10 秒未恢复 → 显示降级为"缓冲中 x%"（视觉连续）；30 秒强制收尾
+    private static final long SEEK_FEEDBACK_DEGRADE_MS = 10000;
+    private static final long SEEK_FEEDBACK_MAX_MS = 30000;
+
+    /** 播放头越过 seek 目标 = 画面已恢复（±300ms 容差）。与解码器消息无关的物理信号 */
+    private boolean isSeekRenderRecovered() {
+        if (lastSeekTarget < 0) return false; // 无目标记录，靠状态事件收尾
+        long current = safeTimeMs(mControlWrapper.getCurrentPosition());
+        if (lastSeekDirection > 0) return current >= lastSeekTarget - 300;
+        if (lastSeekDirection < 0) return current <= lastSeekTarget + 300;
+        return false;
+    }
 
     private void showSeekFeedback() {
         seekFeedbackActive = true;
+        seekFeedbackStartAt = SystemClock.elapsedRealtime();
         mPlayLoadNetSpeed.setText("跳转中…");
         mPlayLoadNetSpeed.setVisibility(VISIBLE);
-        mHandler.removeCallbacks(seekFeedbackTimeoutRunnable);
-        mHandler.postDelayed(seekFeedbackTimeoutRunnable, 10000);
     }
 
     private void cancelSeekFeedback() {
@@ -1415,7 +1441,6 @@ public class VodController extends BaseController {
         // 播放已实际恢复：拖动基准修正立即失效，后续拖动回归实时播放头
         lastSeekTarget = -1;
         lastSeekDirection = 0;
-        mHandler.removeCallbacks(seekFeedbackTimeoutRunnable);
     }
 
     @Override
@@ -1487,6 +1512,7 @@ public class VodController extends BaseController {
                 break;
             case VideoView.STATE_PREPARED:
                 cancelBufferWatchdog();
+                cancelSeekFeedback(); // 换集/重播新会话开始，清掉上一次的跳转反馈
                 mPlayLoadNetSpeed.setVisibility(GONE);
                 hideLiveAboutBtn();
                 listener.prepared();
