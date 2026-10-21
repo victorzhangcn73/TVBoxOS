@@ -90,6 +90,13 @@ public class IjkMediaPlayer extends IjkPlayer {
         // 竖屏视频自动旋转，直出模式下没有软解路径的旋转处理，需解码器层面支持
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "mediacodec-auto-rotate", 1);
 
+        // 跳过环路滤波（用户选定提速方案，20261019）：skip_loop_filter=48(AVDISCARD_ALL)，
+        // 软解每帧解码量降约 20~40% → seek 补齐与播放明显提速；色彩完全不受影响，
+        // 代价是轻微块效应（点播基本不可感知）；硬解路径无影响。
+        // 注意：这是 avcodec 解码层选项，必须用 OPT_CATEGORY_CODEC(2)；
+        // 若介意画质可改回 0（AVDISCARD_DEFAULT）回退
+        mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_CODEC, "skip_loop_filter", 48);
+
         //开启内置字幕
         mMediaPlayer.setOption(tv.danmaku.ijk.media.player.IjkMediaPlayer.OPT_CATEGORY_PLAYER, "subtitle", 1);
         // 精确 seek（快进定位准的根治）：默认 fastseek 模式 seek 直接落到目标之前最近的

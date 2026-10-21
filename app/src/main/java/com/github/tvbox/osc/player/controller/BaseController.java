@@ -333,9 +333,12 @@ public abstract class BaseController extends BaseVideoController implements Gest
 
     }
 
-    /** 手势滑动 seek 发起回调（松手实际 seekTo 前），子类可覆写显示跳转反馈 */
-    protected void onSeekInitiated() {
-
+    /**
+     * 手势滑动松手发起 seek（滑动路径与遥控器/进度条共用同一 seek 入口，保证行为一致）。
+     * 默认直接 seekTo；子类（VodController）覆写为统一入口 performSeek（EOF 保护+反馈+基准修正）
+     */
+    protected void onPerformSeek(long target) {
+        mControlWrapper.seekTo(target);
     }
 
     protected void slideToChangeBrightness(float deltaY) {
@@ -399,8 +402,7 @@ public abstract class BaseController extends BaseVideoController implements Gest
                 case MotionEvent.ACTION_UP:
                     stopSlide();
                     if (mSeekPosition > 0) {
-                        onSeekInitiated();
-                        mControlWrapper.seekTo(mSeekPosition);
+                        onPerformSeek(mSeekPosition);
                         mSeekPosition = 0;
                     }
                     break;

@@ -15,6 +15,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -548,9 +549,12 @@ public class VodController extends BaseController {
                 if (scroll == 0) {
                     return false;
                 }
+                // 滚轮/触摸板每格滚动只更新进度条 UI，去抖 300ms 合并成一次 seek，
+                // 避免快速滚动时连发 seek 互相打架（之前每格立即 seek 是定位乱+慢的原因之一）
                 beginSeekBarTracking();
                 moveSeekBarByKey(scroll > 0 ? 1 : -1);
-                finishSeekBarTracking();
+                mHandler.removeCallbacks(mScrollSeekRunnable);
+                mHandler.postDelayed(mScrollSeekRunnable, 300);
                 return true;
             }
         });
@@ -1192,9 +1196,7 @@ public class VodController extends BaseController {
 
     private void finishSeekBarTracking() {
         keepSeekBarActive();
-        long newPosition = getSeekBarPosition(mSeekBar.getProgress());
-        showSeekFeedback();
-        mControlWrapper.seekTo(newPosition);
+        performSeek(getSeekBarPosition(mSeekBar.getProgress()));
         mIsDragging = false;
         mSeekBarKeyTracking = false;
         mControlWrapper.startProgress();
@@ -1295,8 +1297,7 @@ public class VodController extends BaseController {
     public void tvSlideStop() {
         if (!simSlideStart)
             return;
-        showSeekFeedback();
-        mControlWrapper.seekTo(simSeekPosition);
+        performSeek(simSeekPosition);
         if (!mControlWrapper.isPlaying())
             mControlWrapper.start();
         simSlideStart = false;
@@ -1324,17 +1325,66 @@ public class VodController extends BaseController {
             }
         }
         lastSlideTime = currentTime;
-        int currentPosition = safeTimeMs(mControlWrapper.getCurrentPosition());
+        // 基准用 getSeekBasePosition()（精确 seek 恢复期返回上次目标而非滞后的播放头），
+        // 连续拖动不再被系统性低估
+        int currentPosition = safeTimeMs(getSeekBasePosition());
         int position = (int) (currentPosition + simSlideOffset);
-        // 根治：目标不允许到达片尾 EOF。原版 clamp 到 duration，seekTo(EOF) 会让
-        // ijkplayer 挂起——表现为"拖到片尾实际还在片头、黑屏卡住不触发播完事件"。
-        // 保留 1 秒余量让播放自然触发 STATE_PLAYBACK_COMPLETED
-        int maxSeek = duration > 1500 ? duration - 1000 : 0;
-        if (position > maxSeek) position = maxSeek;
+        if (position > duration - 1000 && duration > 1500) position = duration - 1000;
         if (position < 0) position = 0;
-        updateSeekUI(currentPosition, position, duration);
+        updateSeekUI(safeTimeMs(mControlWrapper.getCurrentPosition()), position, duration);
         simSeekPosition = position;
     }
+
+    // ==================== 统一 seek 入口（三通路合一） ====================
+    // 进度条/屏幕滑动/遥控器长按全部经由 performSeek()，保证：
+    // 1) 目标一律 clamp 到片尾前 1 秒（EOF 保护，防 seekTo(EOF) 挂起黑屏），各通路不再各写各的
+    // 2) 统一"跳转中"反馈
+    // 3) 基准修正：精确 seek 补齐期间播放头滞后于目标，若以实时播放头为基准，
+    //    连续拖动会被系统性低估（"拖 1 分钟实际只进十几秒"的根因）。
+    //    恢复期以内次 seek 目标为基准；播放头到达目标（画面恢复）或 8 秒超时即失效，
+    //    失效条件明确、不会出现 UI 与实际播放位置长期脱节
+    private long lastSeekTarget = -1;
+    private long lastSeekTargetAt = 0;
+    private int lastSeekDirection = 0; // 1=前进 -1=后退
+    private static final long SEEK_BASE_TTL_MS = 8000;
+
+    private long getSeekBasePosition() {
+        long current = safeTimeMs(mControlWrapper.getCurrentPosition());
+        boolean recovering = lastSeekTarget >= 0
+                && SystemClock.elapsedRealtime() - lastSeekTargetAt <= SEEK_BASE_TTL_MS
+                && ((lastSeekDirection > 0 && current < lastSeekTarget)
+                 || (lastSeekDirection < 0 && current > lastSeekTarget));
+        return recovering ? lastSeekTarget : current;
+    }
+
+    void performSeek(long targetMs) {
+        int duration = safeTimeMs(mControlWrapper.getDuration());
+        long target = targetMs;
+        if (duration > 1500 && target > duration - 1000) target = duration - 1000;
+        if (target < 0) target = 0;
+        long current = safeTimeMs(mControlWrapper.getCurrentPosition());
+        lastSeekTarget = target;
+        lastSeekTargetAt = SystemClock.elapsedRealtime();
+        lastSeekDirection = target >= current ? 1 : -1;
+        showSeekFeedback();
+        mControlWrapper.seekTo(target);
+    }
+
+    /** 屏幕滑动松手（BaseController 回调），滑动路径与遥控器/进度条走同一入口 */
+    @Override
+    protected void onPerformSeek(long target) {
+        performSeek(target);
+    }
+
+    /** 滚轮停止滚动 300ms 后的合并 seek */
+    private final Runnable mScrollSeekRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (mSeekBarKeyTracking) {
+                finishSeekBarTracking();
+            }
+        }
+    };
 
     // ==================== 拖动/跳转后的"跳转中"反馈 ====================
     // 精确 seek 时长：拉到关键帧数据即发 BUFFERING_END（提示若只挂在 BUFFERING 上
@@ -1362,13 +1412,10 @@ public class VodController extends BaseController {
         seekFeedbackActive = false;
         // 播放恢复后网速文本不再常显（原版行为：仅在准备中/缓冲中显示）
         mPlayLoadNetSpeed.setVisibility(GONE);
+        // 播放已实际恢复：拖动基准修正立即失效，后续拖动回归实时播放头
+        lastSeekTarget = -1;
+        lastSeekDirection = 0;
         mHandler.removeCallbacks(seekFeedbackTimeoutRunnable);
-    }
-
-    /** 手势滑动松手发起 seek（BaseController 回调） */
-    @Override
-    protected void onSeekInitiated() {
-        showSeekFeedback();
     }
 
     @Override
