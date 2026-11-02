@@ -74,6 +74,18 @@ public class App extends MultiDexApplication {
         } else if (!Hawk.contains(HawkConfig.PLAY_TYPE)) {
             Hawk.put(HawkConfig.PLAY_TYPE, 2);
         }
+        // 渲染视图默认 SurfaceView(1)：发白/色浅的显示端根因。
+        // TextureView 让解码帧先进 SurfaceTexture 由 GPU 采样转 RGB，YUV buffer 的
+        // 色彩范围/矩阵元数据易被误读 → 黑位抬升、对比度低、发白（电视 SoC 常见）；
+        // SurfaceView 把 Surface 直通硬件合成层，YUV→RGB 由显示硬件按视频元数据执行，
+        // 与系统播放器同一条通路，HDR 片源元数据也能正确交给电视做色调映射。
+        // 老设备一次性迁移，之后可在 设置→渲染方式 改回 TextureView。
+        if (!Hawk.contains(HawkConfig.PLAY_RENDER_SV_MIGRATED)) {
+            Hawk.put(HawkConfig.PLAY_RENDER, 1);
+            Hawk.put(HawkConfig.PLAY_RENDER_SV_MIGRATED, true);
+        } else if (!Hawk.contains(HawkConfig.PLAY_RENDER)) {
+            Hawk.put(HawkConfig.PLAY_RENDER, 1);
+        }
     }
 
     public static App getInstance() {

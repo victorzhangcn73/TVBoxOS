@@ -1150,9 +1150,9 @@ public class PlayFragment extends BaseLazyFragment {
             if (!mVodPlayerCfg.has("pl")) {
                 mVodPlayerCfg.put("pl", (sourceBean.getPlayerType() == -1) ? (int)Hawk.get(HawkConfig.PLAY_TYPE, 2) : sourceBean.getPlayerType());
             }
-            if (!mVodPlayerCfg.has("pr")) {
-                mVodPlayerCfg.put("pr", Hawk.get(HawkConfig.PLAY_RENDER, 0));
-            }
+            // 渲染方式没有按剧切换的入口，历史里固化的 pr 是过时默认值：一律以全局设置为准，
+            // 否则 SurfaceView 色彩修复对已看过的剧集（历史 playerCfg 带旧 pr=0）不生效
+            mVodPlayerCfg.put("pr", Hawk.get(HawkConfig.PLAY_RENDER, 1));
             if (!mVodPlayerCfg.has("ijk")) {
                 mVodPlayerCfg.put("ijk", Hawk.get(HawkConfig.IJK_CODEC, "硬解码"));
             }
