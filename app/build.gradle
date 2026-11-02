@@ -2,6 +2,10 @@ apply plugin: 'com.android.application'
 
 // 编译时间戳：用于 versionName 与 APK 文件名，区分先后版本
 def buildTime = new Date().format('yyyyMMdd-HHmm')
+// versionCode 随编译时间单调递增（yy+年内天DDD+时分HHmm，9 位且 < 2^31）。
+// 此前固定 1：电视安装器检测到"同版本号已安装"会拒绝覆盖安装、要求先卸载（卸载丢历史/配置）。
+// 递增后电视可直接覆盖安装；电脑端 adb install -r 也始终兼容。
+def buildVersionCode = Integer.parseInt(new Date().format('yyDDDHHmm'))
 
 android {
     // 签名配置（使用项目自带 TVBoxOSC.jks）
@@ -21,7 +25,7 @@ android {
     defaultConfig {
         applicationId 'com.github.tvbox.osc.jun'
         targetSdkVersion 28
-        versionCode 1
+        versionCode buildVersionCode
         versionName "1.0.1.${buildTime}"
         multiDexEnabled true
         //设置room的Schema的位置
