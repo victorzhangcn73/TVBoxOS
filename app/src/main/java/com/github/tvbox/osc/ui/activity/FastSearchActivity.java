@@ -608,14 +608,6 @@ public class FastSearchActivity extends BaseActivity {
         return matchNum == arr.length;
     }
 
-    // 搜索结果排序：记录到达顺序，保证「有播放列表的源优先，同组内快源在前」
-    private final HashMap<Movie.Video, Integer> arrivalSeq = new HashMap<>();
-    private int resultSeq = 0;
-
-    private boolean hasPlayList(Movie.Video video) {
-        return video != null && video.urlBean != null && video.urlBean.infoList != null && !video.urlBean.infoList.isEmpty();
-    }
-
     private void searchData(AbsXml absXml) {
         if (!isCurrentSearchResult(absXml)) {
             return;
@@ -630,7 +622,6 @@ public class FastSearchActivity extends BaseActivity {
         if (absXml != null && absXml.movie != null && absXml.movie.videoList != null && absXml.movie.videoList.size() > 0) {
             List<Movie.Video> data = new ArrayList<>();
             for (Movie.Video video : absXml.movie.videoList) {
-                // 不过滤：搜索阶段多数源的播放列表尚未加载，过滤会误杀；改为优质优先排序
                 if (!matchSearchResult(video.name, searchTitle)) continue;
                 data.add(video);
                 if (!resultVods.containsKey(video.sourceKey)) {
@@ -642,30 +633,13 @@ public class FastSearchActivity extends BaseActivity {
                 }
             }
 
-            if (!data.isEmpty()) {
-                for (Movie.Video video : data) {
-                    arrivalSeq.put(video, resultSeq++);
-                }
-                // 优质优先排序：有播放列表的源排前面，同组内保持到达顺序（快源在前）
-                List<Movie.Video> merged = new ArrayList<>(searchAdapter.getData());
-                for (Movie.Video video : data) {
-                    int pos;
-                    if (hasPlayList(video)) {
-                        pos = 0;
-                        while (pos < merged.size() && hasPlayList(merged.get(pos))) pos++;
-                    } else {
-                        pos = merged.size();
-                    }
-                    merged.add(pos, video);
-                }
-                if (searchAdapter.getData().size() > 0) {
-                    searchAdapter.setNewData(merged);
-                } else {
-                    showSuccess();
-                    if (!isFilterMode)
-                        mGridView.setVisibility(View.VISIBLE);
-                    searchAdapter.setNewData(merged);
-                }
+            if (searchAdapter.getData().size() > 0) {
+                searchAdapter.addData(data);
+            } else {
+                showSuccess();
+                if (!isFilterMode)
+                    mGridView.setVisibility(View.VISIBLE);
+                searchAdapter.setNewData(data);
             }
         }
 

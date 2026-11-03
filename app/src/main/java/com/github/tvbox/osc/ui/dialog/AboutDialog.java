@@ -16,10 +16,13 @@ public class AboutDialog extends BaseDialog {
         super(context);
         setContentView(R.layout.dialog_about);
         // 显示与 APK 文件名时间戳一致的完整版本号（versionName = 1.0.1.<编译时间>）
+        // versionCode = yyDDDHHmm（例 263071236 = 26年306天12:36），同样随编译时间递增
         TextView tvVersion = findViewById(R.id.tvAboutVersion);
         if (tvVersion != null) {
             String versionName = DefaultConfig.getAppVersionName(context);
-            tvVersion.setText("BroTV v" + (versionName == null || versionName.isEmpty() ? "unknown" : versionName));
+            int versionCode = DefaultConfig.getAppVersionCode(context);
+            String name = (versionName == null || versionName.isEmpty()) ? "unknown" : versionName;
+            tvVersion.setText("BroTV v" + name + " (code " + versionCode + ")");
         }
     }
 }

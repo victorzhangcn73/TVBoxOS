@@ -779,14 +779,6 @@ public class SearchActivity extends BaseActivity {
         return matchNum == arr.length ? true : false;
     }
 
-    // 搜索结果排序：记录到达顺序，保证「有播放列表的源优先，同组内快源在前」
-    private final HashMap<Movie.Video, Integer> arrivalSeq = new HashMap<>();
-    private int resultSeq = 0;
-
-    private boolean hasPlayList(Movie.Video video) {
-        return video != null && video.urlBean != null && video.urlBean.infoList != null && !video.urlBean.infoList.isEmpty();
-    }
-
     private void searchData(AbsXml absXml) {
         if (!isCurrentSearchResult(absXml)) {
             return;
@@ -801,29 +793,12 @@ public class SearchActivity extends BaseActivity {
             for (Movie.Video video : absXml.movie.videoList) {
                 if (matchSearchResult(video.name, searchTitle)) data.add(video);
             }
-            if (!data.isEmpty()) {
-                for (Movie.Video video : data) {
-                    arrivalSeq.put(video, resultSeq++);
-                }
-                // 优质优先排序：有播放列表的源排前面（点进去能直接播），同组内保持到达顺序（快源在前）
-                List<Movie.Video> merged = new ArrayList<>(searchAdapter.getData());
-                for (Movie.Video video : data) {
-                    int pos;
-                    if (hasPlayList(video)) {
-                        pos = 0;
-                        while (pos < merged.size() && hasPlayList(merged.get(pos))) pos++;
-                    } else {
-                        pos = merged.size();
-                    }
-                    merged.add(pos, video);
-                }
-                if (searchAdapter.getData().size() > 0) {
-                    searchAdapter.setNewData(merged);
-                } else {
-                    showSuccess();
-                    mGridView.setVisibility(View.VISIBLE);
-                    searchAdapter.setNewData(merged);
-                }
+            if (searchAdapter.getData().size() > 0) {
+                searchAdapter.addData(data);
+            } else {
+                showSuccess();
+                mGridView.setVisibility(View.VISIBLE);
+                searchAdapter.setNewData(data);
             }
         }
 

@@ -2,7 +2,6 @@ package com.github.tvbox.osc.player.render;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.PixelFormat;
 import android.util.AttributeSet;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -35,7 +34,9 @@ public class SurfaceRenderView extends SurfaceView implements IRenderView, Surfa
         mMeasureHelper = new MeasureHelper();
         SurfaceHolder surfaceHolder = getHolder();
         surfaceHolder.addCallback(this);
-        surfaceHolder.setFormat(PixelFormat.RGBA_8888);
+        // 不再强制 RGBA_8888：强制 RGB 格式可能让部分 SoC 的解码输出走"YUV→RGB 转换 + GPU 合成"
+        // 路径而非 YUV overlay 直通，色彩范围转换易失误（发白/色淡）。保持默认由解码器
+        // 按视频元数据选择输出格式，与系统播放器一致。
     }
 
     @Override
