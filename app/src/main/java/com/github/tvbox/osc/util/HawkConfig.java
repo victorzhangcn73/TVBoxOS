@@ -24,6 +24,7 @@ public class HawkConfig {
     public static final String LIVE_PLAY_TYPE = "live_play_type";//0 系统 1 ijk 2 exo 10 MXPlayer
     public static final String PLAY_RENDER = "play_render"; //0 texture 2
     public static final String PLAY_RENDER_SV_MIGRATED = "play_render_sv_migrated"; // 2026-11-02 渲染视图默认改 SurfaceView 的一次性迁移标记
+    public static final String VIDEO_EFFECT = "video_effect"; //0 标准(按渲染方式设置) 1 鲜艳(TextureView+GPU色彩矩阵:饱和度+对比度增强,治电视画面偏淡)
     public static final String PLAY_SCALE = "play_scale"; //0 texture 2
     public static final String LIVE_PLAY_SCALE = "live_play_scale";
     public static final String PLAY_TIME_STEP = "play_time_step"; //0 texture 2
