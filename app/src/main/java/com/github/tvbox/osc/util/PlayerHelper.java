@@ -8,7 +8,6 @@ import com.github.tvbox.osc.bean.IJKCode;
 import com.github.tvbox.osc.player.ExoMediaPlayerFactory;
 import com.github.tvbox.osc.player.IjkMediaPlayer;
 import com.github.tvbox.osc.player.render.SurfaceRenderViewFactory;
-import com.github.tvbox.osc.player.render.VividTextureRenderViewFactory;
 import com.github.tvbox.osc.player.thirdparty.Kodi;
 import com.github.tvbox.osc.player.thirdparty.MXPlayer;
 import com.github.tvbox.osc.player.thirdparty.ReexPlayer;
@@ -88,7 +87,7 @@ public class PlayerHelper {
         }
         if(videoView!=null){
             videoView.setPlayerFactory(playerFactory);
-            videoView.setRenderViewFactory(effectAwareRenderFactory(renderViewFactory));
+            videoView.setRenderViewFactory(renderViewFactory);
             videoView.setScreenScaleType(scale);
         }
     }
@@ -134,23 +133,7 @@ public class PlayerHelper {
                 break;
         }
         videoView.setPlayerFactory(playerFactory);
-        videoView.setRenderViewFactory(effectAwareRenderFactory(renderViewFactory));
-    }
-
-    /**
-     * 画面效果=鲜艳(1)时强制走 VividTextureRenderView（TextureView + GPU 色彩矩阵：
-     * 饱和度1.25/对比度1.06）——色彩增强依赖 TextureView.setPaint，是"画面偏淡"的
-     * 确定性解法，优先级高于渲染方式设置；标准(0)时按渲染方式设置原样。
-     */
-    private static RenderViewFactory effectAwareRenderFactory(RenderViewFactory normal) {
-        if (Hawk.get(HawkConfig.VIDEO_EFFECT, 0) == 1) {
-            return VividTextureRenderViewFactory.create();
-        }
-        return normal;
-    }
-
-    public static String getVideoEffectName(int effect) {
-        return effect == 1 ? "鲜艳" : "标准";
+        videoView.setRenderViewFactory(renderViewFactory);
     }
 
 

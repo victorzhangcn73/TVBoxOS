@@ -81,7 +81,6 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private TextView tvParseWebView;
     private TextView tvPlay;
     private TextView tvRender;
-    private TextView tvVideoEffect;
     private TextView tvScale;
     private TextView tvApi;
     private TextView tvApiLine;
@@ -141,8 +140,6 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvMediaCodec = findViewById(R.id.tvMediaCodec);
         tvPlay = findViewById(R.id.tvPlay);
         tvRender = findViewById(R.id.tvRenderType);
-        tvVideoEffect = findViewById(R.id.tvVideoEffect);
-        tvVideoEffect.setText(PlayerHelper.getVideoEffectName(Hawk.get(HawkConfig.VIDEO_EFFECT, 0)));
         tvScale = findViewById(R.id.tvScaleType);
         llApi = findViewById(R.id.llApi);
         llApiHistory = findViewById(R.id.llApiHistory);
@@ -610,41 +607,6 @@ public class ModelSettingFragment extends BaseLazyFragment {
                         return oldItem.intValue() == newItem.intValue();
                     }
                 }, renders, defaultPos);
-                dialog.show();
-            }
-        });
-        findViewById(R.id.llVideoEffect).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FastClickCheckUtil.check(v);
-                int defaultPos = Hawk.get(HawkConfig.VIDEO_EFFECT, 0);
-                ArrayList<Integer> effects = new ArrayList<>();
-                effects.add(0);
-                effects.add(1);
-                SelectDialog<Integer> dialog = new SelectDialog<>(mActivity);
-                dialog.setTip("画面偏淡可选鲜艳(饱和度+对比度增强)");
-                dialog.setAdapter(new SelectDialogAdapter.SelectDialogInterface<Integer>() {
-                    @Override
-                    public void click(Integer value, int pos) {
-                        Hawk.put(HawkConfig.VIDEO_EFFECT, value);
-                        tvVideoEffect.setText(PlayerHelper.getVideoEffectName(value));
-                    }
-
-                    @Override
-                    public String getDisplay(Integer val) {
-                        return PlayerHelper.getVideoEffectName(val);
-                    }
-                }, new DiffUtil.ItemCallback<Integer>() {
-                    @Override
-                    public boolean areItemsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
-                        return oldItem.intValue() == newItem.intValue();
-                    }
-
-                    @Override
-                    public boolean areContentsTheSame(@NonNull @NotNull Integer oldItem, @NonNull @NotNull Integer newItem) {
-                        return oldItem.intValue() == newItem.intValue();
-                    }
-                }, effects, defaultPos);
                 dialog.show();
             }
         });
