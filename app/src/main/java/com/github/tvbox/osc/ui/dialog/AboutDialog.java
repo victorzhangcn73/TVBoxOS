@@ -39,6 +39,21 @@ public class AboutDialog extends BaseDialog {
             tvCheck.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { onCheckClicked(); }
             });
+            // ★初始焦点（2026-11-21 用户反馈"进入页面没有焦点、按钮没有选中样式"）：
+            //   电视遥控器必须先有焦点才能操作；对话框弹出即聚焦"检查更新"按钮。
+            tvCheck.setFocusableInTouchMode(true);
+            tvCheck.requestFocus();
+            tvCheck.requestFocusFromTouch();
+        }
+    }
+
+    /** 弹窗显示后再要一次焦点：对话框窗口创建前 requestFocus 可能无效。 */
+    @Override
+    public void show() {
+        super.show();
+        if (tvCheck != null) {
+            tvCheck.requestFocus();
+            tvCheck.requestFocusFromTouch();
         }
     }
 

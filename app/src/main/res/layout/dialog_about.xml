@@ -24,11 +24,12 @@
         android:paddingTop="12dp"
         android:paddingBottom="12dp"
         android:gravity="center"
-        android:background="@drawable/shape_danmu_setting_bg"
+        android:background="@drawable/button_danmu_setting"
         android:text="检查更新"
         android:textColor="@color/dialog_text_primary"
         android:textSize="@dimen/ts_24"
         android:focusable="true"
+        android:focusableInTouchMode="true"
         android:clickable="true" />
 
     <TextView
