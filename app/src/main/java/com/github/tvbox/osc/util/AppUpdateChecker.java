@@ -217,11 +217,12 @@ public final class AppUpdateChecker {
                         ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
                     }
                 } catch (Exception ignored) {}
-                main.postDelayed(new Runnable() {
-                    @Override public void run() {
-                        try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Exception ignored) {}
-                    }
-                }, 400);
+                // NOTE: do NOT kill the process here.
+                // The install result is delivered to our BroadcastReceiver via PendingIntent;
+                // killing the process before that callback arrives makes some ROMs abort the
+                // install and dismiss the system installer UI (user report: 'click install and
+                // the screen is gone immediately'). The process is killed by
+                // AppUpdateInstallReceiver after the callback arrives (see finishProcessQuietly).
             }
         });
     }
