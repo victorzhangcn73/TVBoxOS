@@ -189,9 +189,23 @@ public final class AppUpdateChecker {
                 int flags = PendingIntentFlag();
                 android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
                         context, sessionId, callback, flags);
+                AppUpdateInstallReceiver.gotPendingUserAction = false;
                 session.commit(pending.getIntentSender());
                 UpgradeRestartFlag.markUpgradeStart(context);
-                exitAppAfterUpgrade(context);
+                // Fallback (2026-11-21): some ROMs never send STATUS_PENDING_USER_ACTION,
+                // so the session commits but no installer UI appears (user: 'cannot launch
+                // the installer'). If nothing arrives within 2.5s, launch the system
+                // installer directly via ACTION_VIEW / ACTION_INSTALL_PACKAGE.
+                final Context appCtx = context;
+                final File apkFile = apk;
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (!AppUpdateInstallReceiver.gotPendingUserAction) {
+                            launchInstallerByIntent(appCtx, apkFile);
+                            exitAppAfterUpgrade(appCtx);
+                        }
+                    }
+                }, 2500);
             } finally {
                 try { session.close(); } catch (Exception ignored) {}
             }
@@ -225,6 +239,62 @@ public final class AppUpdateChecker {
                 // AppUpdateInstallReceiver after the callback arrives (see finishProcessQuietly).
             }
         });
+    }
+
+    /**
+     * Launch the system installer directly via intent (fallback path).
+     * Tries both file:// (API&lt;24, same shape as installing from USB) and
+     * content:// (FileProvider), with both ACTION_INSTALL_PACKAGE and ACTION_VIEW.
+     */
+    private static void launchInstallerByIntent(final Context context, final File apk) {
+        try {
+            java.util.List<android.net.Uri> uris = new java.util.ArrayList<>();
+            if (android.os.Build.VERSION.SDK_INT < 24) {
+                uris.add(android.net.Uri.fromFile(apk));
+            }
+            android.net.Uri contentUri = null;
+            try {
+                contentUri = androidx.core.content.FileProvider.getUriForFile(
+                        context, context.getPackageName() + ".fileprovider", apk);
+            } catch (Throwable ignored) {}
+            if (contentUri != null) uris.add(contentUri);
+            if (uris.isEmpty()) return;
+            final String[] actions = { Intent.ACTION_INSTALL_PACKAGE, Intent.ACTION_VIEW };
+            // Delay: let our own window disappear first so the installer stays on top
+            // (user report: 'installer flashes and disappears, cannot keep it visible').
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override public void run() {
+                    for (android.net.Uri uri : uris) {
+                        for (String action : actions) {
+                            try {
+                                Intent intent = new Intent(action)
+                                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                                | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                if (Intent.ACTION_INSTALL_PACKAGE.equals(action)) {
+                                    intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+                                    intent.putExtra(Intent.EXTRA_ALLOW_REPLACE, true);
+                                }
+                                if ("content".equals(uri.getScheme())) {
+                                    try {
+                                        java.util.List<android.content.pm.ResolveInfo> ris =
+                                                context.getPackageManager().queryIntentActivities(intent, 0);
+                                        for (android.content.pm.ResolveInfo ri : ris) {
+                                            context.grantUriPermission(ri.activityInfo.packageName, uri,
+                                                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                        }
+                                    } catch (Throwable ignored) {}
+                                }
+                                context.startActivity(intent);
+                                return;
+                            } catch (Throwable ignored) {
+                                // try next combination
+                            }
+                        }
+                    }
+                }
+            }, 400);
+        } catch (Throwable ignored) {}
     }
 
     private static int PendingIntentFlag() {

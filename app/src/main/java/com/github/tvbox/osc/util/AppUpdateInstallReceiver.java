@@ -8,6 +8,14 @@ import android.widget.Toast;
 
 /** 接收 PackageInstaller 会话安装结果（BroTV 在线升级）。 */
 public class AppUpdateInstallReceiver extends BroadcastReceiver {
+
+    /**
+     * 是否已收到"拉起安装确认界面"的回调（2026-11-21）。
+     * 部分 ROM 根本不回这个回调 -> 会话提交成功但安装框永远不弹；
+     * 用这个标志做超时兜底：没等到就改用 ACTION_VIEW 直接唤起系统安装器。
+     */
+    public static volatile boolean gotPendingUserAction = false;
+
     @Override
     public void onReceive(Context context, Intent intent) {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
@@ -20,6 +28,7 @@ public class AppUpdateInstallReceiver extends BroadcastReceiver {
             // 下次冷启动时据此立即退回桌面，实现"安装后不自动打开"（2026-11-21 用户要求）。
             Toast.makeText(context, "安装成功", Toast.LENGTH_SHORT).show();
         } else if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            gotPendingUserAction = true;
             // 部分系统由此回调拉起确认界面
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) {
