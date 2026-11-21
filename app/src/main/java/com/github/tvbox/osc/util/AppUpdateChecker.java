@@ -190,10 +190,8 @@ public final class AppUpdateChecker {
                 android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
                         context, sessionId, callback, flags);
                 session.commit(pending.getIntentSender());
-                // ★拉起系统安装确认页后关闭自身（2026-11-21 用户要求）：
-                //   让电视只显示系统安装界面，不要停在自己的播放页/关于页上。
-                //   commit 已交给系统，即使进程随后被杀，安装流程也会继续。
-                finishHostActivity(context);
+                UpgradeRestartFlag.markUpgradeStart(context);
+                exitAppAfterUpgrade(context);
             } finally {
                 try { session.close(); } catch (Exception ignored) {}
             }
@@ -203,9 +201,10 @@ public final class AppUpdateChecker {
         }
     }
 
-    /** 关闭宿主 Activity（逐层解包 ContextWrapper 找到 Activity），在主线程执行。 */
-    private static void finishHostActivity(final Context context) {
-        new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+    /** Upgrade: exit the app for real - close the UI and kill the process. */
+    private static void exitAppAfterUpgrade(final Context context) {
+        final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        main.post(new Runnable() {
             @Override public void run() {
                 try {
                     android.content.Context ctx = context;
@@ -213,11 +212,16 @@ public final class AppUpdateChecker {
                         if (ctx instanceof android.app.Activity) {
                             android.app.Activity act = (android.app.Activity) ctx;
                             if (!act.isFinishing()) act.finish();
-                            return;
+                            break;
                         }
                         ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
                     }
                 } catch (Exception ignored) {}
+                main.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Exception ignored) {}
+                    }
+                }, 400);
             }
         });
     }

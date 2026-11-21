@@ -132,13 +132,21 @@ public class HomeActivity extends BaseActivity {
 
     @Override
     protected void init() {
-        // ★安装完成后不自动打开（2026-11-21 用户要求）：
-        //   系统安装器装完会启动被装应用（就是我们自己），这里检测到"刚装完"就直接退回桌面。
-        //   判定放在 initView 之前，避免界面已经建好又被关掉（闪一下）。
-        if (com.github.tvbox.osc.util.JustInstalledFlag.consumeIfAutoLaunched(this)) {
+        // ★升级后不自动弹回（2026-11-21 用户要求）：
+        //   系统安装器装完会启动被装应用（正是我们自己）→ 检测到就退回桌面；
+        //   用户手工点桌面图标打开不受影响（那种启动带 CATEGORY_LAUNCHER）。
+        //   判定放在 initView 之前，避免界面建好又被关掉（闪一下）。
+        if (com.github.tvbox.osc.util.UpgradeRestartFlag.isSystemAutoLaunch(getIntent())) {
+            com.github.tvbox.osc.util.UpgradeRestartFlag.clear(this);
             finish();
             return;
         }
+        if (com.github.tvbox.osc.util.UpgradeRestartFlag.inFreshUpgradeWindow(this)) {
+            com.github.tvbox.osc.util.UpgradeRestartFlag.clear(this);
+            finish();
+            return;
+        }
+        com.github.tvbox.osc.util.UpgradeRestartFlag.clear(this);
         EventBus.getDefault().register(this);
         eventBusRegistered = true;
         ControlManager.get().startServer();

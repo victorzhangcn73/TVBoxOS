@@ -15,7 +15,6 @@ public class AppUpdateInstallReceiver extends BroadcastReceiver {
         if (status == PackageInstaller.STATUS_SUCCESS) {
             // 打上"刚安装完成"标记：系统安装器会自动启动被装应用（正是我们自己），
             // 下次冷启动时据此立即退回桌面，实现"安装后不自动打开"（2026-11-21 用户要求）。
-            JustInstalledFlag.markInstalled(context);
             Toast.makeText(context, "安装成功", Toast.LENGTH_SHORT).show();
         } else if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             // 部分系统由此回调拉起确认界面
