@@ -1,0 +1,226 @@
+package com.github.tvbox.osc.util;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.security.MessageDigest;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+
+/**
+ * BroTV 在线升级（2026-11-21）。
+ * 版本源/APK 均托管在公网固定下载页的 brotv/ 子目录；手机与电视同网段的远程管理页无关。
+ * 全程 Thread + Handler，避免 Java 8 API（本 App 面向 Android 4.4+/老电视，
+ * CompletableFuture/java.util.function 等会 NoSuchMethodError 闪退）。
+ * 安装用 PackageInstaller 会话（当贝市场同款，用户实测老电视可拉起安装界面）。
+ */
+public final class AppUpdateChecker {
+
+    // 公网固定下载页（一个工作区一个站点，BroTV 走 brotv/ 子目录与 MusicFreeTV 区分）
+    private static final String SITE = "https://wbapp-34niucpkbtdve6afvku9vt.app.workbuddy.host/brotv/";
+    private static final String SHARE = "?sharecode=PDLUXSTO7G";
+    private static final String VERSION_URL = SITE + "version.json" + SHARE;
+
+    public static final class Version {
+        public final int code;
+        public final String name;
+        public final String apk;
+        public final String sha256;
+        public final String note;
+
+        Version(int code, String name, String apk, String sha256, String note) {
+            this.code = code;
+            this.name = name;
+            this.apk = apk;
+            this.sha256 = sha256;
+            this.note = note;
+        }
+    }
+
+    public interface CheckCallback {
+        void onResult(Version version, String error); // 二者必有一空
+    }
+
+    private AppUpdateChecker() {}
+
+    /** 后台线程请求版本信息，结果回主线程。 */
+    public static void check(final Context context, final CheckCallback cb) {
+        final Handler main = new Handler(Looper.getMainLooper());
+        new Thread(new Runnable() {
+            @Override public void run() {
+                final Version[] out = new Version[1];
+                final String[] err = new String[1];
+                try {
+                    OkHttpClient client = new OkHttpClient.Builder().build();
+                    Request req = new Request.Builder().url(VERSION_URL).build();
+                    Response resp = client.newCall(req).execute();
+                    try {
+                        if (!resp.isSuccessful()) throw new IllegalStateException("HTTP " + resp.code());
+                        ResponseBody body = resp.body();
+                        if (body == null) throw new IllegalStateException("空响应");
+                        String json = body.string();
+                        JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+                        int code = o.has("versionCode") ? o.get("versionCode").getAsInt() : 0;
+                        String name = str(o, "versionName");
+                        String apk = str(o, "apk");
+                        String sha = str(o, "sha256");
+                        String note = str(o, "note");
+                        if (code <= 0 || apk.isEmpty()) throw new IllegalStateException("版本信息不完整");
+                        out[0] = new Version(code, name, apk, sha, note);
+                    } finally {
+                        resp.close();
+                    }
+                } catch (Exception e) {
+                    err[0] = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                }
+                final String finalErr = err[0];
+                final Version finalVer = out[0];
+                main.post(new Runnable() {
+                    @Override public void run() { cb.onResult(finalVer, finalErr); }
+                });
+            }
+        }, "brotv-update-check").start();
+    }
+
+    private static String str(JsonObject o, String key) {
+        return (o.has(key) && !o.get(key).isJsonNull()) ? o.get(key).getAsString() : "";
+    }
+
+    /** 是否比当前版本新：versionCode 是 yyDDDHHmm 9 位数字，直接比大小。 */
+    public static boolean isNewer(int remote, int local) {
+        return remote > local;
+    }
+
+    /** 后台下载 APK + 校验 sha256 + PackageInstaller 会话安装。关键节点回主线程 Toast。 */
+    public static void downloadAndInstall(final Context context, final Version v, final int localCode) {
+        final Handler main = new Handler(Looper.getMainLooper());
+        new Thread(new Runnable() {
+            @Override public void run() {
+                File apk = null;
+                try {
+                    String url = SITE + v.apk + SHARE;
+                    OkHttpClient client = new OkHttpClient.Builder().build();
+                    Request req = new Request.Builder().url(url).build();
+                    Response resp = client.newCall(req).execute();
+                    try {
+                        if (!resp.isSuccessful()) throw new IllegalStateException("下载失败 HTTP " + resp.code());
+                        ResponseBody body = resp.body();
+                        if (body == null) throw new IllegalStateException("下载响应为空");
+                        File dir = new File(context.getExternalFilesDir("update"), "apk");
+                        if (!dir.exists()) dir.mkdirs();
+                        // 清理旧包，避免占满存储
+                        File[] olds = dir.listFiles();
+                        if (olds != null) for (File f : olds) { if (f.isFile()) f.delete(); }
+                        apk = new File(dir, "update-" + v.code + ".apk");
+                        InputStream in = body.byteStream();
+                        FileOutputStream out = new FileOutputStream(apk);
+                        try {
+                            byte[] buf = new byte[8192];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        } finally {
+                            out.close();
+                            in.close();
+                        }
+                    } finally {
+                        resp.close();
+                    }
+                    // sha256 校验（可选，json 里提供则校验）
+                    if (v.sha256 != null && v.sha256.length() == 64) {
+                        String actual = sha256(apk);
+                        if (actual == null || !actual.equalsIgnoreCase(v.sha256)) {
+                            if (apk.exists()) apk.delete();
+                            throw new IllegalStateException("安装包校验失败，已取消");
+                        }
+                    }
+                    final boolean ok = installBySession(context, apk);
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            if (!ok) Toast.makeText(context, "安装未成功，请用 U 盘安装", Toast.LENGTH_LONG).show();
+                        }
+                    });
+                } catch (Exception e) {
+                    final String msg = e.getMessage() == null ? "下载失败" : e.getMessage();
+                    main.post(new Runnable() {
+                        @Override public void run() { Toast.makeText(context, msg, Toast.LENGTH_LONG).show(); }
+                    });
+                }
+            }
+        }, "brotv-update-download").start();
+    }
+
+    /** PackageInstaller 会话安装，返回 true 表示已提交给系统（安装框会弹出）。 */
+    private static boolean installBySession(Context context, File apk) {
+        try {
+            PackageInstaller pm = context.getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                    PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            int sessionId = pm.createSession(params);
+            PackageInstaller.Session session = pm.openSession(sessionId);
+            try {
+                java.io.OutputStream out = session.openWrite("base.apk", 0, apk.length());
+                InputStream in = new java.io.FileInputStream(apk);
+                try {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    out.flush();
+                    // commit 内部会刷盘，无需显式 fsync（openWrite 返回 OutputStream，
+                    // 强转 FileOutputStream 取 FD 在部分 API 会类型错误）
+                } finally {
+                    out.close();
+                    in.close();
+                }
+                Intent callback = new Intent(context, AppUpdateInstallReceiver.class);
+                int flags = PendingIntentFlag();
+                android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
+                        context, sessionId, callback, flags);
+                session.commit(pending.getIntentSender());
+            } finally {
+                try { session.close(); } catch (Exception ignored) {}
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static int PendingIntentFlag() {
+        if (Build.VERSION.SDK_INT >= 31) {
+            return android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE;
+        }
+        return android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+    }
+
+    private static String sha256(File f) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            InputStream in = new java.io.FileInputStream(f);
+            try {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            } finally { in.close(); }
+            byte[] d = md.digest();
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) sb.append(String.format("%02x", b & 0xff));
+            return sb.toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

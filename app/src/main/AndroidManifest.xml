@@ -100,6 +100,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- BroTV 在线升级：PackageInstaller 会话安装回调 -->
+        <receiver
+            android:name=".util.AppUpdateInstallReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

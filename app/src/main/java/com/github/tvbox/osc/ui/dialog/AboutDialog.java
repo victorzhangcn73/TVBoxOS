@@ -1,16 +1,24 @@
 package com.github.tvbox.osc.ui.dialog;
 
 import android.content.Context;
+import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
 import com.github.tvbox.osc.R;
+import com.github.tvbox.osc.util.AppUpdateChecker;
 import com.github.tvbox.osc.util.DefaultConfig;
 
 import org.jetbrains.annotations.NotNull;
 
 public class AboutDialog extends BaseDialog {
+
+    private AppUpdateChecker.Version foundVersion;
+    private int localCode;
+    private TextView tvCheck;
+    private TextView tvStatus;
 
     public AboutDialog(@NonNull @NotNull Context context) {
         super(context);
@@ -20,9 +28,47 @@ public class AboutDialog extends BaseDialog {
         TextView tvVersion = findViewById(R.id.tvAboutVersion);
         if (tvVersion != null) {
             String versionName = DefaultConfig.getAppVersionName(context);
-            int versionCode = DefaultConfig.getAppVersionCode(context);
+            localCode = DefaultConfig.getAppVersionCode(context);
             String name = (versionName == null || versionName.isEmpty()) ? "unknown" : versionName;
-            tvVersion.setText("BroTV v" + name + " (code " + versionCode + ")");
+            tvVersion.setText("BroTV v" + name + " (code " + localCode + ")");
         }
+
+        tvCheck = findViewById(R.id.tvCheckUpdate);
+        tvStatus = findViewById(R.id.tvUpdateStatus);
+        if (tvCheck != null) {
+            tvCheck.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { onCheckClicked(); }
+            });
+        }
+    }
+
+    private void onCheckClicked() {
+        // 若已发现新版本，再点一次即下载安装
+        if (foundVersion != null) {
+            tvCheck.setText("正在下载…");
+            tvStatus.setText("正在下载新版，请稍候");
+            AppUpdateChecker.downloadAndInstall(getContext(), foundVersion, localCode);
+            return;
+        }
+        tvCheck.setText("正在检查…");
+        tvStatus.setText("");
+        AppUpdateChecker.check(getContext(), new AppUpdateChecker.CheckCallback() {
+            @Override public void onResult(AppUpdateChecker.Version version, String error) {
+                if (error != null) {
+                    tvCheck.setText("检查更新");
+                    tvStatus.setText("检查失败：" + error);
+                    return;
+                }
+                if (AppUpdateChecker.isNewer(version.code, localCode)) {
+                    foundVersion = version;
+                    tvCheck.setText("下载并安装 v" + version.code);
+                    String note = version.note == null ? "" : version.note;
+                    tvStatus.setText("发现新版本 v" + version.code + "\n" + note);
+                } else {
+                    tvCheck.setText("检查更新");
+                    tvStatus.setText("已是最新版本");
+                }
+            }
+        });
     }
 }
