@@ -123,8 +123,18 @@ public final class AppUpdateChecker {
                         if (!resp.isSuccessful()) throw new IllegalStateException("下载失败 HTTP " + resp.code());
                         ResponseBody body = resp.body();
                         if (body == null) throw new IllegalStateException("下载响应为空");
-                        File dir = new File(context.getExternalFilesDir("update"), "apk");
-                        if (!dir.exists()) dir.mkdirs();
+                        // ★存到公共 Download 目录（2026-11-22）：应用私有目录在 Android 11+
+                        //   文件管理器访问不到，用户就无法手动安装；公共目录才能被看到。
+                        //   写不进去时退回私有目录（功能仍可用，只是手动安装麻烦些）。
+                        File dir = new File(
+                                android.os.Environment.getExternalStoragePublicDirectory(
+                                        android.os.Environment.DIRECTORY_DOWNLOADS), "BroTV");
+                        try {
+                            if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("mkdirs failed");
+                        } catch (Throwable e) {
+                            dir = new File(context.getExternalFilesDir("update"), "apk");
+                            if (!dir.exists()) dir.mkdirs();
+                        }
                         // 清理旧包，避免占满存储
                         File[] olds = dir.listFiles();
                         if (olds != null) for (File f : olds) { if (f.isFile()) f.delete(); }
@@ -151,11 +161,19 @@ public final class AppUpdateChecker {
                         }
                     }
                     if (!signatureMatches(context, apk)) {
-                        android.util.Log.w("AppUpdateChecker", "downloaded apk signature mismatch, abort");
+                        // Signature differs: do NOT block the download (2026-11-22 user request).
+                        // Keep the package and export a copy to the public Download dir so the
+                        // user can uninstall the current build and install it from a file manager.
+                        android.util.Log.w("AppUpdateChecker", "downloaded apk signature mismatch, keep file");
+                        ApkExporter.Result ex = ApkExporter.exportToPublicDownloads(
+                                context, apk, "BroTV-update.apk");
+                        final String where = ex.ok ? ex.where : apk.getAbsolutePath();
                         main.post(new Runnable() {
                             @Override public void run() {
                                 Toast.makeText(context,
-                                        "下载到的安装包签名与当前版本不一致，请到设置里把更新源改为官方地址",
+                                        "下载完成，但该安装包与当前版本签名不同（更新源可能提供了非官方签名的包）。"
+                                        + "安装包已保存到：" + where
+                                        + " 。请先卸载当前版本，再用文件管理器打开该文件安装。",
                                         Toast.LENGTH_LONG).show();
                             }
                         });
