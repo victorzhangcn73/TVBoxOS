@@ -3,6 +3,9 @@ package com.github.tvbox.osc.util;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import java.security.MessageDigest;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -147,10 +150,28 @@ public final class AppUpdateChecker {
                             throw new IllegalStateException("安装包校验失败，已取消");
                         }
                     }
+                    if (!signatureMatches(context, apk)) {
+                        android.util.Log.w("AppUpdateChecker", "downloaded apk signature mismatch, abort");
+                        main.post(new Runnable() {
+                            @Override public void run() {
+                                Toast.makeText(context,
+                                        "下载到的安装包签名与当前版本不一致，请到设置里把更新源改为官方地址",
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+                        return;
+                    }
                     final boolean ok = installBySession(context, apk);
+                    final File apkFinal = apk;   // effectively final copy for the lambda below
                     main.post(new Runnable() {
                         @Override public void run() {
-                            if (!ok) Toast.makeText(context, "安装未成功，请用 U 盘安装", Toast.LENGTH_LONG).show();
+                            if (!ok) {
+                                // Fallback: session install failed (e.g. ROM restriction) ->
+                                // try the system installer directly instead of telling the
+                                // user to install from a USB stick.
+                                try { launchInstallerByIntent(context, apkFinal); } catch (Throwable ignored) {}
+                                Toast.makeText(context, "安装未成功，已尝试唤起系统安装器", Toast.LENGTH_LONG).show();
+                            }
                         }
                     });
                 } catch (Exception e) {
@@ -169,6 +190,12 @@ public final class AppUpdateChecker {
             PackageInstaller pm = context.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                     PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            // Android 12+ (API 31) hard requirement: without this the session must be
+            // configured with USER_ACTION_REQUIRED, otherwise commit() throws
+            // IllegalStateException -> install silently fails on new Android 12+ TVs.
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+            }
             int sessionId = pm.createSession(params);
             PackageInstaller.Session session = pm.openSession(sessionId);
             try {
@@ -211,6 +238,7 @@ public final class AppUpdateChecker {
             }
             return true;
         } catch (Exception e) {
+            android.util.Log.w("AppUpdateChecker", "installBySession failed: " + e);
             return false;
         }
     }
@@ -239,6 +267,42 @@ public final class AppUpdateChecker {
                 // AppUpdateInstallReceiver after the callback arrives (see finishProcessQuietly).
             }
         });
+    }
+
+    /**
+     * Verify the downloaded APK is signed with the same certificate as the installed app.
+     * Prevents replacing the app with a differently-signed build (e.g. a third-party
+     * mirror's package) — the system would refuse the update with a cryptic error.
+     */
+    private static boolean signatureMatches(Context context, File apk) {
+        try {
+            PackageManager pm = context.getPackageManager();
+            String self = context.getPackageName();
+            Signature[] installed;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.PackageInfo pi = pm.getPackageInfo(self,
+                        PackageManager.GET_SIGNING_CERTIFICATES);
+                installed = pi.signingInfo == null ? null : pi.signingInfo.getApkContentsSigners();
+            } else {
+                installed = pm.getPackageInfo(self, PackageManager.GET_SIGNATURES).signatures;
+            }
+            Signature[] target;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.PackageInfo pi = pm.getPackageInfo(apk.getAbsolutePath(),
+                        PackageManager.GET_SIGNING_CERTIFICATES);
+                target = pi.signingInfo == null ? null : pi.signingInfo.getApkContentsSigners();
+            } else {
+                target = pm.getPackageInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES).signatures;
+            }
+            if (installed == null || target == null || installed.length == 0 || target.length == 0) {
+                return false;
+            }
+            return installed[0].toByteArray().length == target[0].toByteArray().length
+                    && MessageDigest.isEqual(installed[0].toByteArray(), target[0].toByteArray());
+        } catch (Throwable e) {
+            android.util.Log.w("AppUpdateChecker", "signatureMatches failed: " + e);
+            return false;
+        }
     }
 
     /**
@@ -298,6 +362,12 @@ public final class AppUpdateChecker {
     }
 
     private static int PendingIntentFlag() {
+        // Android 12+ (API 31): the PendingIntent handed to PackageInstaller MUST be
+        // MUTABLE, because the system injects the confirmation Activity intent into it.
+        // With FLAG_IMMUTABLE the install flow fails on Android 12+ devices.
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            return android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_MUTABLE;
+        }
         if (Build.VERSION.SDK_INT >= 31) {
             return android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE;
         }
