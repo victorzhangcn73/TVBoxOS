@@ -368,17 +368,7 @@ public final class AppUpdateChecker {
                                     } catch (Throwable ignored) {}
                                 }
                                 context.startActivity(intent);
-                                // 拉起安装器后立即 finish 自己的界面，消除确认后闪回（不做延迟/遮挡）
-                                try {
-                                    android.content.Context c = context;
-                                    while (c instanceof android.content.ContextWrapper) {
-                                        if (c instanceof android.app.Activity) {
-                                            if (!((android.app.Activity) c).isFinishing()) ((android.app.Activity) c).finish();
-                                            break;
-                                        }
-                                        c = ((android.content.ContextWrapper) c).getBaseContext();
-                                    }
-                                } catch (Throwable ignored) {}
+                                // 拉起后什么都不做：实测 finish 自己会让安装界面保持不住。
                                 return;
                             } catch (Throwable ignored) {
                                 // try next combination

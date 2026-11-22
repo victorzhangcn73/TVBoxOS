@@ -33,18 +33,8 @@ public class AppUpdateInstallReceiver extends BroadcastReceiver {
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                // 拉起确认界面后什么都不做：实测 finish 自己会让安装界面保持不住。
                 try { context.startActivity(confirm); } catch (Exception ignored) {}
-                // 拉起安装器后立即 finish 自己的界面，消除确认后闪回（不做延迟/遮挡）
-                try {
-                    android.content.Context c = context;
-                    while (c instanceof android.content.ContextWrapper) {
-                        if (c instanceof android.app.Activity) {
-                            if (!((android.app.Activity) c).isFinishing()) ((android.app.Activity) c).finish();
-                            break;
-                        }
-                        c = ((android.content.ContextWrapper) c).getBaseContext();
-                    }
-                } catch (Throwable ignored) {}
             }
         } else {
             Toast.makeText(context, "安装失败(" + status + ")" + (msg == null ? "" : ": " + msg),
