@@ -342,9 +342,9 @@ public final class AppUpdateChecker {
             if (contentUri != null) uris.add(contentUri);
             if (uris.isEmpty()) return;
             final String[] actions = { Intent.ACTION_INSTALL_PACKAGE, Intent.ACTION_VIEW };
-            // Delay: let our own window disappear first so the installer stays on top
-            // (user report: 'installer flashes and disappears, cannot keep it visible').
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+            // 2026-11-22 user request: launch immediately, hand focus to installer,
+            // no delay/no masking actions (those interfere with the installer UI).
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
                 @Override public void run() {
                     for (android.net.Uri uri : uris) {
                         for (String action : actions) {
@@ -375,7 +375,7 @@ public final class AppUpdateChecker {
                         }
                     }
                 }
-            }, 400);
+            });
         } catch (Throwable ignored) {}
     }
 
