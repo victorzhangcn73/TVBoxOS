@@ -292,34 +292,71 @@ public final class AppUpdateChecker {
      * Prevents replacing the app with a differently-signed build (e.g. a third-party
      * mirror's package) — the system would refuse the update with a cryptic error.
      */
+    /**
+     * ★2026-11-24 修复在线升级"签名不同"隐患（与 MusicFreeTV 同源问题）：
+     * 旧实现有两处硬伤：
+     *  1) API28+ 查 APK 文件误用 pm.getPackageInfo(apk路径, ...)（该 API 只按**包名**查），
+     *     必然抛异常 → 返回 false → API28+ 升级 100% 报签名错误。
+     *  2) 直接比对 Signature.toByteArray() 原始字节——同一张证书的 v1/v2/v3 签名块
+     *     结构不同就会误判。
+     * 新实现：用 getPackageArchiveInfo 查 APK 文件；把每条签名转 **SHA-256 摘要**
+     * 再对比（跨签名块结构稳定），当前签名 + 历史签名 + 兜底 GET_SIGNATURES 全纳入，
+     * 任一交集即通过。
+     */
     private static boolean signatureMatches(Context context, File apk) {
         try {
             PackageManager pm = context.getPackageManager();
-            String self = context.getPackageName();
-            Signature[] installed;
-            if (android.os.Build.VERSION.SDK_INT >= 28) {
-                android.content.pm.PackageInfo pi = pm.getPackageInfo(self,
-                        PackageManager.GET_SIGNING_CERTIFICATES);
-                installed = pi.signingInfo == null ? null : pi.signingInfo.getApkContentsSigners();
-            } else {
-                installed = pm.getPackageInfo(self, PackageManager.GET_SIGNATURES).signatures;
-            }
-            Signature[] target;
-            if (android.os.Build.VERSION.SDK_INT >= 28) {
-                android.content.pm.PackageInfo pi = pm.getPackageInfo(apk.getAbsolutePath(),
-                        PackageManager.GET_SIGNING_CERTIFICATES);
-                target = pi.signingInfo == null ? null : pi.signingInfo.getApkContentsSigners();
-            } else {
-                target = pm.getPackageInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES).signatures;
-            }
-            if (installed == null || target == null || installed.length == 0 || target.length == 0) {
-                return false;
-            }
-            return installed[0].toByteArray().length == target[0].toByteArray().length
-                    && MessageDigest.isEqual(installed[0].toByteArray(), target[0].toByteArray());
+            java.util.Set<String> installed = signatureDigests(pm, context.getPackageName(), false);
+            java.util.Set<String> target = signatureDigests(pm, apk.getAbsolutePath(), true);
+            boolean matched = !installed.isEmpty() && !target.isEmpty()
+                    && java.util.Collections.disjoint(installed, target) == false;
+            android.util.Log.i("AppUpdateChecker", "sig check installed=" + installed
+                    + " target=" + target + " matched=" + matched);
+            return matched;
         } catch (Throwable e) {
+            // 捕 Throwable：老电视 API<28 上 signingInfo 等反射字段可能抛 NoSuchFieldError（Error 非 Exception）
             android.util.Log.w("AppUpdateChecker", "signatureMatches failed: " + e);
             return false;
+        }
+    }
+
+    /** key=包名(installed=false) 或 APK 路径(installed=true)；返回签名证书 SHA-256 摘要集合。 */
+    private static java.util.Set<String> signatureDigests(PackageManager pm, String key, boolean isApkPath)
+            throws android.content.pm.PackageManager.NameNotFoundException, java.security.NoSuchAlgorithmException {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.content.pm.PackageInfo pi = isApkPath
+                    ? pm.getPackageArchiveInfo(key, PackageManager.GET_SIGNING_CERTIFICATES)
+                    : pm.getPackageInfo(key, PackageManager.GET_SIGNING_CERTIFICATES);
+            if (pi != null && pi.signingInfo != null) {
+                addDigests(out, pi.signingInfo.getApkContentsSigners());
+                addDigests(out, pi.signingInfo.getSigningCertificateHistory());
+            }
+        }
+        // 老 API 路径 + API28+ 兜底：GET_SIGNATURES 所有版本可用，多取一条避免 signingInfo 空分支误判
+        @SuppressWarnings("deprecation")
+        android.content.pm.PackageInfo legacy = isApkPath
+                ? pm.getPackageArchiveInfo(key, PackageManager.GET_SIGNATURES)
+                : pm.getPackageInfo(key, PackageManager.GET_SIGNATURES);
+        if (legacy != null) {
+            @SuppressWarnings("deprecation")
+            Signature[] sigs = legacy.signatures;
+            addDigests(out, sigs);
+        }
+        return out;
+    }
+
+    private static void addDigests(java.util.Set<String> out, Signature[] sigs)
+            throws java.security.NoSuchAlgorithmException {
+        if (sigs == null) return;
+        for (Signature sig : sigs) {
+            if (sig == null) continue;
+            byte[] bytes = sig.toByteArray();
+            if (bytes == null || bytes.length == 0) continue;
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format("%02x", b & 0xff));
+            out.add(sb.toString());
         }
     }
 
