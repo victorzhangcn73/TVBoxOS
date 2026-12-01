@@ -179,7 +179,17 @@ public final class AppUpdateChecker {
                         });
                         return;
                     }
-                    final boolean ok = installBySession(context, apk);
+                    // ★Throwable 保护（2026-12-01 对齐 myMusic 排查结论）：PackageInstaller 是
+                    //   API 21 才加入的类，Android 4.4（API19）设备上 getPackageInstaller() 会抛
+                    //   NoClassDefFoundError —— 它是 Error 不是 Exception，这里不拦住的话
+                    //   下载线程直接死亡，用户看不到任何提示。拦住后 ok=false 走 intent 兜底。
+                    boolean ok;
+                    try {
+                        ok = installBySession(context, apk);
+                    } catch (Throwable t) {
+                        android.util.Log.w("AppUpdateChecker", "installBySession crashed: " + t);
+                        ok = false;
+                    }
                     final File apkFinal = apk;   // effectively final copy for the lambda below
                     main.post(new Runnable() {
                         @Override public void run() {
@@ -362,13 +372,32 @@ public final class AppUpdateChecker {
 
     /**
      * Launch the system installer directly via intent (fallback path).
-     * Tries both file:// (API&lt;24, same shape as installing from USB) and
-     * content:// (FileProvider), with both ACTION_INSTALL_PACKAGE and ACTION_VIEW.
+     * ★2026-12-01 aligned with myMusic's strategy:
+     *  ① ACTION_VIEW first (widest compatibility; some TV ROM installers only declare
+     *     VIEW + file: scheme in their intent-filter);
+     *  ② for file:// (API&lt;24) open read permission on the file and its parent dir —
+     *     APKs in app-private dirs are unreadable by the installer process, which makes
+     *     the launch "silently fail" (a main cause of swallowed ACTION_VIEW on old TVs);
+     *  ③ attach the URI as intent.clipData — some ROMs only honor clipData for the
+     *     GRANT_READ_URI_PERMISSION, not setData;
+     *  ④ for content:// (FileProvider) still grant per-resolver (kept).
+     * Tries file:// (API&lt;24, same shape as installing from USB) and
+     * content:// (FileProvider), with both ACTION_VIEW and ACTION_INSTALL_PACKAGE.
      */
     private static void launchInstallerByIntent(final Context context, final File apk) {
         try {
             java.util.List<android.net.Uri> uris = new java.util.ArrayList<>();
             if (android.os.Build.VERSION.SDK_INT < 24) {
+                // myMusic-style: make the file world-readable so the installer process
+                // (different uid) can actually read it (handles app-private dirs).
+                try {
+                    java.io.File parent = apk.getParentFile();
+                    if (parent != null) {
+                        parent.setReadable(true, false);
+                        parent.setExecutable(true, false);
+                    }
+                    apk.setReadable(true, false);
+                } catch (Throwable ignored) {}
                 uris.add(android.net.Uri.fromFile(apk));
             }
             android.net.Uri contentUri = null;
@@ -378,7 +407,7 @@ public final class AppUpdateChecker {
             } catch (Throwable ignored) {}
             if (contentUri != null) uris.add(contentUri);
             if (uris.isEmpty()) return;
-            final String[] actions = { Intent.ACTION_INSTALL_PACKAGE, Intent.ACTION_VIEW };
+            final String[] actions = { Intent.ACTION_VIEW, Intent.ACTION_INSTALL_PACKAGE };
             // 2026-11-22 user request: launch immediately, hand focus to installer,
             // no delay/no masking actions (those interfere with the installer UI).
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
@@ -390,6 +419,8 @@ public final class AppUpdateChecker {
                                         .setDataAndType(uri, "application/vnd.android.package-archive")
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                                                 | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                // Authorization double-cover: some ROMs only honor clipData (myMusic finding)
+                                intent.setClipData(android.content.ClipData.newRawUri("", uri));
                                 if (Intent.ACTION_INSTALL_PACKAGE.equals(action)) {
                                     intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
                                     intent.putExtra(Intent.EXTRA_ALLOW_REPLACE, true);
