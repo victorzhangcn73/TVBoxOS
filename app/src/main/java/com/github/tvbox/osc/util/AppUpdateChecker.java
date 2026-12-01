@@ -183,17 +183,17 @@ public final class AppUpdateChecker {
                     //   API 21 才加入的类，Android 4.4（API19）设备上 getPackageInstaller() 会抛
                     //   NoClassDefFoundError —— 它是 Error 不是 Exception，这里不拦住的话
                     //   下载线程直接死亡，用户看不到任何提示。拦住后 ok=false 走 intent 兜底。
-                    boolean ok;
+                    final boolean[] okBox = new boolean[1];
                     try {
-                        ok = installBySession(context, apk);
+                        okBox[0] = installBySession(context, apk);
                     } catch (Throwable t) {
                         android.util.Log.w("AppUpdateChecker", "installBySession crashed: " + t);
-                        ok = false;
+                        okBox[0] = false;
                     }
                     final File apkFinal = apk;   // effectively final copy for the lambda below
                     main.post(new Runnable() {
                         @Override public void run() {
-                            if (!ok) {
+                            if (!okBox[0]) {
                                 // Fallback: session install failed (e.g. ROM restriction) ->
                                 // try the system installer directly instead of telling the
                                 // user to install from a USB stick.
