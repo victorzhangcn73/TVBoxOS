@@ -21,11 +21,10 @@ public class AppUpdateInstallReceiver extends BroadcastReceiver {
         int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
         if (status == PackageInstaller.STATUS_SUCCESS) {
-            // 回调已送达 -> 现在结束进程是安全的（不会再影响安装流程）。
-            // 用户要求"更新后程序确实退出了"，这里在安装完成后真正结束进程。
-            finishProcessQuietly();
-            // 打上"刚安装完成"标记：系统安装器会自动启动被装应用（正是我们自己），
-            // 下次冷启动时据此立即退回桌面，实现"安装后不自动打开"（2026-11-21 用户要求）。
+            // ★2026-12-01 对齐 myMusic：不在成功回调里结束进程。
+            //   实测：杀掉源进程后部分 ROM 会把安装器"完成/打开"页一并收掉直接回桌面
+            //   （用户对比 myMusic——它从不碰自己的界面/进程，安装页全程稳定）。
+            //   装完后旧版本留在原地，用户按"完成"回到 App 或手工重开即为新版。
             Toast.makeText(context, "安装成功", Toast.LENGTH_SHORT).show();
         } else if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             gotPendingUserAction = true;
@@ -40,14 +39,5 @@ public class AppUpdateInstallReceiver extends BroadcastReceiver {
             Toast.makeText(context, "安装失败(" + status + ")" + (msg == null ? "" : ": " + msg),
                     Toast.LENGTH_LONG).show();
         }
-    }
-
-    /** 安装结果到达后真正结束进程（延迟一点让 Toast 先显示）。 */
-    static void finishProcessQuietly() {
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
-            @Override public void run() {
-                try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Exception ignored) {}
-            }
-        }, 600);
     }
 }

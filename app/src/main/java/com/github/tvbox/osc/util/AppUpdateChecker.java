@@ -179,29 +179,34 @@ public final class AppUpdateChecker {
                         });
                         return;
                     }
-                    // ★Throwable 保护（2026-12-01 对齐 myMusic 排查结论）：PackageInstaller 是
-                    //   API 21 才加入的类，Android 4.4（API19）设备上 getPackageInstaller() 会抛
-                    //   NoClassDefFoundError —— 它是 Error 不是 Exception，这里不拦住的话
-                    //   下载线程直接死亡，用户看不到任何提示。拦住后 ok=false 走 intent 兜底。
-                    final boolean[] okBox = new boolean[1];
+                    // ★2026-12-01 对齐 myMusic 安装链路（用户实测：myMusic 的白色安装页全程稳定，
+                    //   装完有"完成/打开"；本 App 点安装即回桌面）：
+                    //   ① ACTION_VIEW → ② PackageInstaller 会话兜底。
+                    //   两个关键差异：会话优先的确认框在部分 ROM 上装完就收页；成功回调里杀掉
+                    //   源进程会让安装器把"完成/打开"页一并关掉直接回桌面（myMusic 从不碰自己）。
+                    boolean ok;
                     try {
-                        okBox[0] = installBySession(context, apk);
+                        ok = launchInstallerByIntent(context, apk);
                     } catch (Throwable t) {
-                        android.util.Log.w("AppUpdateChecker", "installBySession crashed: " + t);
-                        okBox[0] = false;
+                        android.util.Log.w("AppUpdateChecker", "launchInstallerByIntent crashed: " + t);
+                        ok = false;
                     }
-                    final File apkFinal = apk;   // effectively final copy for the lambda below
-                    main.post(new Runnable() {
-                        @Override public void run() {
-                            if (!okBox[0]) {
-                                // Fallback: session install failed (e.g. ROM restriction) ->
-                                // try the system installer directly instead of telling the
-                                // user to install from a USB stick.
-                                try { launchInstallerByIntent(context, apkFinal); } catch (Throwable ignored) {}
-                                Toast.makeText(context, "安装未成功，已尝试唤起系统安装器", Toast.LENGTH_LONG).show();
-                            }
+                    if (!ok) {
+                        try {
+                            ok = installBySession(context, apk);
+                        } catch (Throwable t) {
+                            android.util.Log.w("AppUpdateChecker", "installBySession crashed: " + t);
+                            ok = false;
                         }
-                    });
+                    }
+                    if (!ok) {
+                        main.post(new Runnable() {
+                            @Override public void run() {
+                                Toast.makeText(context, "无法唤起系统安装器，请到文件管理器手动安装",
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    }
                 } catch (Exception e) {
                     final String msg = e.getMessage() == null ? "下载失败" : e.getMessage();
                     main.post(new Runnable() {
@@ -247,20 +252,8 @@ public final class AppUpdateChecker {
                 AppUpdateInstallReceiver.gotPendingUserAction = false;
                 session.commit(pending.getIntentSender());
                 UpgradeRestartFlag.markUpgradeStart(context);
-                // Fallback (2026-11-21): some ROMs never send STATUS_PENDING_USER_ACTION,
-                // so the session commits but no installer UI appears (user: 'cannot launch
-                // the installer'). If nothing arrives within 2.5s, launch the system
-                // installer directly via ACTION_VIEW / ACTION_INSTALL_PACKAGE.
-                final Context appCtx = context;
-                final File apkFile = apk;
-                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
-                    @Override public void run() {
-                        if (!AppUpdateInstallReceiver.gotPendingUserAction) {
-                            launchInstallerByIntent(appCtx, apkFile);
-                            exitAppAfterUpgrade(appCtx);
-                        }
-                    }
-                }, 2500);
+                // 2026-12-01：会话路径已降为兜底（ACTION_VIEW 优先），且拉起确认界面后
+                // 绝不 finish 自己/杀进程——见 AppUpdateInstallReceiver.STATUS_SUCCESS 注释。
             } finally {
                 try { session.close(); } catch (Exception ignored) {}
             }
@@ -271,31 +264,10 @@ public final class AppUpdateChecker {
         }
     }
 
-    /** Upgrade: exit the app for real - close the UI and kill the process. */
-    private static void exitAppAfterUpgrade(final Context context) {
-        final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
-        main.post(new Runnable() {
-            @Override public void run() {
-                try {
-                    android.content.Context ctx = context;
-                    while (ctx instanceof android.content.ContextWrapper) {
-                        if (ctx instanceof android.app.Activity) {
-                            android.app.Activity act = (android.app.Activity) ctx;
-                            if (!act.isFinishing()) act.finish();
-                            break;
-                        }
-                        ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
-                    }
-                } catch (Exception ignored) {}
-                // NOTE: do NOT kill the process here.
-                // The install result is delivered to our BroadcastReceiver via PendingIntent;
-                // killing the process before that callback arrives makes some ROMs abort the
-                // install and dismiss the system installer UI (user report: 'click install and
-                // the screen is gone immediately'). The process is killed by
-                // AppUpdateInstallReceiver after the callback arrives (see finishProcessQuietly).
-            }
-        });
-    }
+    // 2026-12-01: exitAppAfterUpgrade removed — finishing our own activity while the
+    // system installer is up empties our task, so when the installer's Done/Open page
+    // closes the system falls back to the launcher (user: "tap install -> desktop").
+    // myMusic keeps everything untouched and its installer page stays stable.
 
     /**
      * Verify the downloaded APK is signed with the same certificate as the installed app.
@@ -384,7 +356,7 @@ public final class AppUpdateChecker {
      * Tries file:// (API&lt;24, same shape as installing from USB) and
      * content:// (FileProvider), with both ACTION_VIEW and ACTION_INSTALL_PACKAGE.
      */
-    private static void launchInstallerByIntent(final Context context, final File apk) {
+    private static boolean launchInstallerByIntent(final Context context, final File apk) {
         try {
             java.util.List<android.net.Uri> uris = new java.util.ArrayList<>();
             if (android.os.Build.VERSION.SDK_INT < 24) {
@@ -406,46 +378,42 @@ public final class AppUpdateChecker {
                         context, context.getPackageName() + ".fileprovider", apk);
             } catch (Throwable ignored) {}
             if (contentUri != null) uris.add(contentUri);
-            if (uris.isEmpty()) return;
+            if (uris.isEmpty()) return false;
             final String[] actions = { Intent.ACTION_VIEW, Intent.ACTION_INSTALL_PACKAGE };
-            // 2026-11-22 user request: launch immediately, hand focus to installer,
-            // no delay/no masking actions (those interfere with the installer UI).
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
-                @Override public void run() {
-                    for (android.net.Uri uri : uris) {
-                        for (String action : actions) {
-                            try {
-                                Intent intent = new Intent(action)
-                                        .setDataAndType(uri, "application/vnd.android.package-archive")
-                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                                                | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                                // Authorization double-cover: some ROMs only honor clipData (myMusic finding)
-                                intent.setClipData(android.content.ClipData.newRawUri("", uri));
-                                if (Intent.ACTION_INSTALL_PACKAGE.equals(action)) {
-                                    intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
-                                    intent.putExtra(Intent.EXTRA_ALLOW_REPLACE, true);
-                                }
-                                if ("content".equals(uri.getScheme())) {
-                                    try {
-                                        java.util.List<android.content.pm.ResolveInfo> ris =
-                                                context.getPackageManager().queryIntentActivities(intent, 0);
-                                        for (android.content.pm.ResolveInfo ri : ris) {
-                                            context.grantUriPermission(ri.activityInfo.packageName, uri,
-                                                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                                        }
-                                    } catch (Throwable ignored) {}
-                                }
-                                context.startActivity(intent);
-                                // 拉起后什么都不做：实测 finish 自己会让安装界面保持不住。
-                                return;
-                            } catch (Throwable ignored) {
-                                // try next combination
-                            }
+            // 2026-12-01 对齐 myMusic：同步执行并返回是否成功（调用方按结果决定是否走会话兜底）。
+            for (android.net.Uri uri : uris) {
+                for (String action : actions) {
+                    try {
+                        Intent intent = new Intent(action)
+                                .setDataAndType(uri, "application/vnd.android.package-archive")
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                        | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        // Authorization double-cover: some ROMs only honor clipData (myMusic finding)
+                        intent.setClipData(android.content.ClipData.newRawUri("", uri));
+                        if (Intent.ACTION_INSTALL_PACKAGE.equals(action)) {
+                            intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+                            intent.putExtra(Intent.EXTRA_ALLOW_REPLACE, true);
                         }
+                        if ("content".equals(uri.getScheme())) {
+                            try {
+                                java.util.List<android.content.pm.ResolveInfo> ris =
+                                        context.getPackageManager().queryIntentActivities(intent, 0);
+                                for (android.content.pm.ResolveInfo ri : ris) {
+                                    context.grantUriPermission(ri.activityInfo.packageName, uri,
+                                            Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                }
+                            } catch (Throwable ignored) {}
+                        }
+                        context.startActivity(intent);
+                        // 拉起后什么都不做：实测 finish 自己/杀进程会让安装器"完成/打开"页保持不住。
+                        return true;
+                    } catch (Throwable ignored) {
+                        // try next combination
                     }
                 }
-            });
+            }
         } catch (Throwable ignored) {}
+        return false;
     }
 
     private static int PendingIntentFlag() {
