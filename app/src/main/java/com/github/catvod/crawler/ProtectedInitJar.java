@@ -3,6 +3,7 @@ package com.github.catvod.crawler;
 import android.content.Context;
 import android.text.TextUtils;
 import android.util.Base64;
+import android.util.Log;
 
 import com.github.tvbox.osc.base.App;
 
@@ -13,6 +14,7 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -20,6 +22,8 @@ import java.util.zip.ZipFile;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+
+import dalvik.system.DexClassLoader;
 
 class ProtectedInitJar {
 
@@ -40,24 +44,73 @@ class ProtectedInitJar {
         return result;
     }
 
-    void init(Class<?> clz) {
+    boolean init(Class<?> clz) {
+        Object init = null;
         try {
             Method get = clz.getMethod("get");
-            Object init = get.invoke(null);
+            init = get.invoke(null);
+        } catch (Throwable ignored) {
+        }
+        bindContext(clz, init);
+        if (!bindDexLoader(clz, init)) return false;
+        // 部分 JAR 的首页依赖 saveConfig() 初始化的本地配置。
+        invokeNoArg(clz, "saveConfig");
+        invokeNoArg(clz, "replaceCloudDiskNames");
+        invokeStartGoProxy(clz);
+        return true;
+    }
+
+    private void bindContext(Class<?> clz, Object init) {
+        if (init == null) return;
+        try {
             Field context = clz.getDeclaredField("c");
             context.setAccessible(true);
             context.set(init, App.getInstance());
+            return;
         } catch (Throwable ignored) {
         }
-        invokeNoArg(clz, "replaceCloudDiskNames");
-        invokeStartGoProxy(clz);
+        for (Field field : clz.getDeclaredFields()) {
+            try {
+                if (Modifier.isStatic(field.getModifiers()) || !Context.class.isAssignableFrom(field.getType())) continue;
+                field.setAccessible(true);
+                field.set(init, App.getInstance());
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private boolean bindDexLoader(Class<?> clz, Object init) {
+        if (init == null) return false;
+        try {
+            Class<?> nativeClass = clz.getClassLoader().loadClass("com.github.catvod.spider.DexNative");
+            Method getLoader = nativeClass.getMethod("getLoader", Object.class);
+            Object loader = getLoader.invoke(null, App.getInstance());
+            if (!(loader instanceof DexClassLoader)) return false;
+            boolean bound = false;
+            for (Class<?> type = clz; type != null; type = type.getSuperclass()) {
+                for (Field field : type.getDeclaredFields()) {
+                    if (Modifier.isStatic(field.getModifiers()) || !DexClassLoader.class.isAssignableFrom(field.getType())) continue;
+                    field.setAccessible(true);
+                    field.set(init, loader);
+                    bound = true;
+                }
+            }
+            return bound;
+        } catch (ClassNotFoundException ignored) {
+            return true;
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     private void invokeNoArg(Class<?> clz, String methodName) {
         try {
-            Method method = clz.getMethod(methodName);
+            Method method = clz.getDeclaredMethod(methodName);
+            method.setAccessible(true);
             method.invoke(null);
-        } catch (Throwable ignored) {
+        } catch (NoSuchMethodException ignored) {
+        } catch (Throwable th) {
+            Log.e("JarLoader", "echo-init " + methodName + " failed", th);
         }
     }
 
