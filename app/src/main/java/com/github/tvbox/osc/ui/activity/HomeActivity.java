@@ -164,9 +164,7 @@ public class HomeActivity extends BaseActivity {
         this.topLayout = findViewById(R.id.topLayout);
         this.tvDate = findViewById(R.id.tvDate);
         this.tvName = findViewById(R.id.tvName);
-        // 源名按钮套主题色胶囊（最小可用方案；点击/长按行为完全不变）
-        this.tvName.setBackground(com.github.tvbox.osc.util.ThemeHelper.pill(
-                this, com.github.tvbox.osc.util.ThemeHelper.accent(this), 20));
+        // 源名按钮：与其他顶栏按钮一致的焦点胶囊（选中=主题色填充+白描边，未选中=透明+淡描边）
         this.tvName.setPadding(
                 getResources().getDimensionPixelSize(R.dimen.vs_20), 0,
                 getResources().getDimensionPixelSize(R.dimen.vs_20), 0);
@@ -317,17 +315,41 @@ public class HomeActivity extends BaseActivity {
                 }
             }
         };
-        View[] bars = {btnTopSearch, btnTopLive, btnTopHistory, btnTopFavorite, btnTopSetting};
+        View[] bars = {tvName, btnTopSearch, btnTopLive, btnTopHistory, btnTopFavorite, btnTopSetting};
         for (View b : bars) {
             b.setBackground(com.github.tvbox.osc.util.ThemeHelper.focusPill(this, 12));
-            b.setOnClickListener(topClick);
             b.setOnFocusChangeListener(topFocus);
+        }
+        // 源名点击=切源（在 initView 已单独设置）；tvName 不挂 topClick
+        for (View b : new View[]{btnTopSearch, btnTopLive, btnTopHistory, btnTopFavorite, btnTopSetting}) {
+            b.setOnClickListener(topClick);
         }
     }
 
-    /** 分类行按上键：焦点回顶栏（优先回到离开时的按钮）；顶栏常驻，直接聚焦 */
+    /**
+     * 分类行按上键：焦点落到顶栏"正上方"的按钮——按当前分类项的水平中心，
+     * 在顶栏可聚焦按钮（源名+5个按钮）里选水平距离最近的一个。
+     */
     private void focusTopBar() {
         View target = (topBarFocusCache != null) ? topBarFocusCache : btnTopSearch;
+        View gridFocus = mGridView == null ? null : mGridView.getFocusedChild();
+        if (gridFocus != null && gridFocus.getWidth() > 0) {
+            int[] itemLoc = new int[2];
+            gridFocus.getLocationOnScreen(itemLoc);
+            int itemCenter = itemLoc[0] + gridFocus.getWidth() / 2;
+            View[] candidates = {tvName, btnTopSearch, btnTopLive, btnTopHistory, btnTopFavorite, btnTopSetting};
+            int bestDist = Integer.MAX_VALUE;
+            for (View c : candidates) {
+                if (c == null || c.getWidth() <= 0) continue;
+                int[] cLoc = new int[2];
+                c.getLocationOnScreen(cLoc);
+                int dist = Math.abs((cLoc[0] + c.getWidth() / 2) - itemCenter);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    target = c;
+                }
+            }
+        }
         if (target != null) target.requestFocus();
     }
 
