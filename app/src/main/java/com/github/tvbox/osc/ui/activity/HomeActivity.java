@@ -309,15 +309,14 @@ public class HomeActivity extends BaseActivity {
             public void onFocusChange(View v, boolean hasFocus) {
                 if (hasFocus) {
                     topBarFocusCache = v;
-                    v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(250).setInterpolator(new BounceInterpolator()).start();
-                } else {
-                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(250).start();
+                    // 顶栏不做放大动画：源名胶囊较宽，放大 1.08 会让左缘位移叠加电视
+                    // 过扫描被裁出屏（用户实测）。焦点反馈由 focusPill 的填色+描边承担。
                 }
             }
         };
         View[] bars = {tvName, btnTopSearch, btnTopLive, btnTopHistory, btnTopFavorite, btnTopSetting};
         for (View b : bars) {
-            b.setBackground(com.github.tvbox.osc.util.ThemeHelper.focusPill(this, 12));
+            b.setBackground(com.github.tvbox.osc.util.ThemeHelper.focusPill(this, 20));
             b.setOnFocusChangeListener(topFocus);
         }
         // 源名点击=切源（在 initView 已单独设置）；tvName 不挂 topClick
