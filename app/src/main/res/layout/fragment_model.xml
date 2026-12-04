@@ -12,7 +12,8 @@
         android:focusableInTouchMode="false"
         android:scrollbars="none">
 
-        <!-- 设置页统一网格：一行 3 个等宽按钮，同高(vs_50)/同字号(ts_24)/同边距 -->
+        <!-- 设置页统一网格：一行3个等宽按钮，同高vs_50/同字号ts_24/同边距；
+             按功能分组：线路源 → 播放器 → 界面 → 工具；llApiLine/llDebug 条件显示 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -26,7 +27,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
+            android:layout_marginBottom="@dimen/vs_15"
             android:focusable="false"
             android:orientation="horizontal">
 
@@ -35,7 +36,7 @@
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
                 android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -76,8 +77,8 @@
                 android:id="@+id/llApiHistory"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -118,7 +119,7 @@
                 android:id="@+id/llApiLine"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
                 android:layout_marginRight="@dimen/vs_0"
                 android:layout_weight="1" android:visibility="gone"
                 android:background="@drawable/shape_setting_model_focus"
@@ -160,7 +161,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
+            android:layout_marginBottom="@dimen/vs_15"
             android:focusable="false"
             android:orientation="horizontal">
 
@@ -169,7 +170,7 @@
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
                 android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -207,11 +208,11 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/tvHomeLive"
+                android:id="@+id/autoSwitchLine"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -224,11 +225,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
-                    android:text="下次进入"
+                    android:text="自动换线"
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
                 <TextView
-                    android:id="@+id/tvHomeText"
+                    android:id="@+id/autoSwitchLineText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/vs_10"
@@ -249,10 +250,10 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/llHomeRec"
+                android:id="@+id/llDns"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
                 android:layout_marginRight="@dimen/vs_0"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
@@ -266,11 +267,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
-                    android:text="首页推荐"
+                    android:text="安全DNS"
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
                 <TextView
-                    android:id="@+id/tvHomeRec"
+                    android:id="@+id/tvDns"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/vs_10"
@@ -294,141 +295,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
-            android:focusable="false"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/llHomeRecStyle"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="首页多行"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/showRecStyleText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/llSearchView"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="搜索展示"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvSearchView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/showFastSearch"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="聚合搜索"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/showFastSearchText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
+            android:layout_marginBottom="@dimen/vs_15"
             android:focusable="false"
             android:orientation="horizontal">
 
@@ -437,7 +304,7 @@
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
                 android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -478,8 +345,8 @@
                 android:id="@+id/llMediaCodec"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -517,144 +384,10 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/m3u8Ad"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="去广告"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/m3u8AdText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
-            android:focusable="false"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/danmuOpen"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="弹幕"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/danmuOpenText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/danmuApi"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="弹幕地址"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/danmuApiText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
                 android:id="@+id/llRender"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
                 android:layout_marginRight="@dimen/vs_0"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
@@ -696,16 +429,16 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
+            android:layout_marginBottom="@dimen/vs_15"
             android:focusable="false"
             android:orientation="horizontal">
 
             <LinearLayout
-                android:id="@+id/autoSwitchLine"
+                android:id="@+id/llScale"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
                 android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -718,11 +451,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
-                    android:text="自动换线"
+                    android:text="画面缩放"
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
                 <TextView
-                    android:id="@+id/autoSwitchLineText"
+                    android:id="@+id/tvScaleType"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/vs_10"
@@ -743,11 +476,11 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/llDns"
+                android:id="@+id/llMaxFps"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -760,11 +493,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
-                    android:text="安全DNS"
+                    android:text="帧率上限"
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
                 <TextView
-                    android:id="@+id/tvDns"
+                    android:id="@+id/tvMaxFps"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/vs_10"
@@ -783,13 +516,579 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llIjkCachePlay"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="IJK缓存"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvIjkCachePlay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/m3u8Ad"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="去广告"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/m3u8AdText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/danmuOpen"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="弹幕"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/danmuOpenText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/danmuApi"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="弹幕地址"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/danmuApiText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/showPreview"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="窗口预览"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/showPreviewText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/tvHomeLive"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="下次进入"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvHomeText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llHomeRec"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="首页推荐"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvHomeRec"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/llHomeRecStyle"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="首页多行"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/showRecStyleText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llSearchView"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="搜索展示"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvSearchView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/showFastSearch"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="聚合搜索"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/showFastSearchText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/llAppTheme"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="主题配色"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvAppTheme"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llWp"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="换张壁纸"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llWpRecovery"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="重置壁纸"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llParseWebVew"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -825,21 +1124,13 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llSearchTv"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -880,8 +1171,8 @@
                 android:id="@+id/llHistoryNum"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -917,219 +1208,21 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/llWp"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="换张壁纸"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
+            android:layout_marginBottom="@dimen/vs_15"
             android:focusable="false"
             android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/llWpRecovery"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="重置壁纸"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/llScale"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="画面缩放"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvScaleType"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/showPreview"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="窗口预览"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/showPreviewText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
-            android:focusable="false"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/llIjkCachePlay"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="IJK缓存"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvIjkCachePlay"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/llClearCache"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -1160,8 +1253,8 @@
                 android:id="@+id/llBackup"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_10"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -1187,21 +1280,13 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llAbout"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_5"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
                 android:layout_weight="1"
                 android:background="@drawable/shape_setting_model_focus"
                 android:focusable="true"
@@ -1227,134 +1312,56 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/llAppTheme"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_5"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="主题配色"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvAppTheme"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/llMaxFps"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_5"
-                android:layout_marginRight="@dimen/vs_0"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="帧率上限"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvMaxFps"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
         </LinearLayout>
 
-        <!-- 调试模式：默认隐藏，特定操作后由代码置为可见 -->
         <LinearLayout
-            android:id="@+id/llDebug"
             android:layout_width="match_parent"
             android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_10"
-            android:background="@drawable/shape_setting_model_focus"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingLeft="@dimen/vs_15"
-            android:paddingRight="@dimen/vs_15"
-            android:visibility="gone">
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="调试模式"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/ts_24" />
+            <LinearLayout
+                android:id="@+id/llDebug"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1" android:visibility="gone"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
 
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="调试模式"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
 
-            <TextView
-                android:id="@+id/tvDebugOpen"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="关"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvDebugOpen"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/vs_10"
-                android:layout_marginStart="@dimen/vs_10"
-                android:text="&gt;"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
         </LinearLayout>
         </LinearLayout>
     </ScrollView>
