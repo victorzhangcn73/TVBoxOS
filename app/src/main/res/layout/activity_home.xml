@@ -14,7 +14,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_50"
         android:paddingRight="@dimen/vs_50"
-        android:paddingBottom="@dimen/vs_10"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -22,21 +21,25 @@
         <TextView
             android:id="@+id/tvName"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/vs_45"
+            android:ellipsize="end"
             android:focusable="true"
             android:focusableInTouchMode="false"
             android:gravity="left|center_vertical"
+            android:maxLines="1"
+            android:maxWidth="@dimen/vs_280"
             android:text="@string/app_name"
             android:textAlignment="gravity"
             android:textColor="@android:color/white"
-            android:textSize="@dimen/ts_30"
+            android:textSize="@dimen/ts_26"
             android:textStyle="bold" />
 
-        <!-- 第二版 UI 改造：功能按钮提升到顶栏（搜索/直播/历史/收藏/设置），与源名/时间同排 -->
+        <!-- 第二版 UI 改造：功能按钮提升到顶栏（搜索/直播/历史/收藏/设置），与源名/时间同排
+             第四轮优化：按钮高 vs_45 与分类行一致，字号 ts_26 两层统一，保证右侧时间不被挤出 -->
         <LinearLayout
             android:id="@+id/btnTopSearch"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/vs_45"
             android:layout_marginLeft="@dimen/vs_20"
             android:background="@drawable/shape_user_focus"
             android:clipChildren="false"
@@ -48,8 +51,8 @@
             android:paddingRight="@dimen/vs_15">
 
             <ImageView
-                android:layout_width="@dimen/vs_30"
-                android:layout_height="@dimen/vs_30"
+                android:layout_width="@dimen/vs_26"
+                android:layout_height="@dimen/vs_26"
                 android:alpha="0.85"
                 android:src="@drawable/icon_search" />
 
@@ -61,13 +64,13 @@
                 android:gravity="center"
                 android:text="搜索"
                 android:textColor="@color/color_CCFFFFFF"
-                android:textSize="@dimen/ts_30" />
+                android:textSize="@dimen/ts_26" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btnTopLive"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/vs_45"
             android:layout_marginLeft="@dimen/vs_10"
             android:background="@drawable/shape_user_focus"
             android:clipChildren="false"
@@ -79,8 +82,8 @@
             android:paddingRight="@dimen/vs_15">
 
             <ImageView
-                android:layout_width="@dimen/vs_30"
-                android:layout_height="@dimen/vs_30"
+                android:layout_width="@dimen/vs_26"
+                android:layout_height="@dimen/vs_26"
                 android:alpha="0.85"
                 android:src="@drawable/icon_live" />
 
@@ -92,13 +95,13 @@
                 android:gravity="center"
                 android:text="直播"
                 android:textColor="@color/color_CCFFFFFF"
-                android:textSize="@dimen/ts_30" />
+                android:textSize="@dimen/ts_26" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btnTopHistory"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/vs_45"
             android:layout_marginLeft="@dimen/vs_10"
             android:background="@drawable/shape_user_focus"
             android:clipChildren="false"
@@ -110,8 +113,8 @@
             android:paddingRight="@dimen/vs_15">
 
             <ImageView
-                android:layout_width="@dimen/vs_30"
-                android:layout_height="@dimen/vs_30"
+                android:layout_width="@dimen/vs_26"
+                android:layout_height="@dimen/vs_26"
                 android:alpha="0.85"
                 android:src="@drawable/icon_history" />
 
@@ -123,13 +126,13 @@
                 android:gravity="center"
                 android:text="历史"
                 android:textColor="@color/color_CCFFFFFF"
-                android:textSize="@dimen/ts_30" />
+                android:textSize="@dimen/ts_26" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btnTopFavorite"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/vs_45"
             android:layout_marginLeft="@dimen/vs_10"
             android:background="@drawable/shape_user_focus"
             android:clipChildren="false"
@@ -141,8 +144,8 @@
             android:paddingRight="@dimen/vs_15">
 
             <ImageView
-                android:layout_width="@dimen/vs_30"
-                android:layout_height="@dimen/vs_30"
+                android:layout_width="@dimen/vs_26"
+                android:layout_height="@dimen/vs_26"
                 android:alpha="0.85"
                 android:src="@drawable/icon_collect" />
 
@@ -154,13 +157,13 @@
                 android:gravity="center"
                 android:text="收藏"
                 android:textColor="@color/color_CCFFFFFF"
-                android:textSize="@dimen/ts_30" />
+                android:textSize="@dimen/ts_26" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btnTopSetting"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/vs_45"
             android:layout_marginLeft="@dimen/vs_10"
             android:background="@drawable/shape_user_focus"
             android:clipChildren="false"
@@ -172,8 +175,8 @@
             android:paddingRight="@dimen/vs_15">
 
             <ImageView
-                android:layout_width="@dimen/vs_30"
-                android:layout_height="@dimen/vs_30"
+                android:layout_width="@dimen/vs_26"
+                android:layout_height="@dimen/vs_26"
                 android:alpha="0.85"
                 android:src="@drawable/icon_setting" />
 
@@ -185,7 +188,7 @@
                 android:gravity="center"
                 android:text="设置"
                 android:textColor="@color/color_CCFFFFFF"
-                android:textSize="@dimen/ts_30" />
+                android:textSize="@dimen/ts_26" />
         </LinearLayout>
 
         <TextView
