@@ -168,6 +168,9 @@ public class HomeActivity extends BaseActivity {
         this.tvName.setPadding(
                 getResources().getDimensionPixelSize(R.dimen.vs_20), 0,
                 getResources().getDimensionPixelSize(R.dimen.vs_20), 0);
+        // 源名胶囊最宽(可达320mm)：缩放锚点定在左缘，放大只向右扩展，
+        // 左缘恒在 50mm 边距处——修复"选中后左缘被电视过扫描裁出屏"
+        this.tvName.setPivotX(0f);
         this.contentLayout = findViewById(R.id.contentLayout);
         this.mGridView = findViewById(R.id.mGridView);
         this.mViewPager = findViewById(R.id.mViewPager);
@@ -196,8 +199,10 @@ public class HomeActivity extends BaseActivity {
                             TextView textView = view.findViewById(R.id.tvTitle);
                             textView.getPaint().setFakeBoldText(false);
                             if (sortFocused == p) {
+                                view.animate().scaleX(1.1f).scaleY(1.1f).setInterpolator(new BounceInterpolator()).setDuration(300).start();
                                 textView.setTextColor(HomeActivity.this.getResources().getColor(R.color.color_FFFFFF));
                             } else {
+                                view.animate().scaleX(1.0f).scaleY(1.0f).setDuration(300).start();
                                 textView.setTextColor(HomeActivity.this.getResources().getColor(R.color.color_BBFFFFFF));
                                 view.findViewById(R.id.tvFilter).setVisibility(View.GONE);
                                 view.findViewById(R.id.tvFilterColor).setVisibility(View.GONE);
@@ -215,7 +220,8 @@ public class HomeActivity extends BaseActivity {
                     HomeActivity.this.currentView = view;
                     HomeActivity.this.isDownOrUp = false;
                     HomeActivity.this.sortChange = true;
-                    // 分类行与顶栏统一：不做放大动画，焦点反馈=胶囊填色+白描边(SortAdapter focusPill)+文字加粗
+                    // 分类行放大 1.1（上游原行为）：分类项窄(~150mm)，中心缩放位移仅 7.5mm，不会出屏
+                    view.animate().scaleX(1.1f).scaleY(1.1f).setInterpolator(new BounceInterpolator()).setDuration(300).start();
                     TextView textView = view.findViewById(R.id.tvTitle);
                     textView.getPaint().setFakeBoldText(true);
                     textView.setTextColor(HomeActivity.this.getResources().getColor(R.color.color_FFFFFF));
@@ -307,8 +313,10 @@ public class HomeActivity extends BaseActivity {
             public void onFocusChange(View v, boolean hasFocus) {
                 if (hasFocus) {
                     topBarFocusCache = v;
-                    // 顶栏不做放大动画：源名胶囊较宽，放大 1.08 会让左缘位移叠加电视
-                    // 过扫描被裁出屏（用户实测）。焦点反馈由 focusPill 的填色+描边承担。
+                    // 放大倍数 1.05(分类行 1.1)：源名锚定左缘后向右扩 320*0.05=16mm < 与搜索按钮间距 20mm，不重叠
+                    v.animate().scaleX(1.05f).scaleY(1.05f).setDuration(250).setInterpolator(new BounceInterpolator()).start();
+                } else {
+                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(250).start();
                 }
             }
         };

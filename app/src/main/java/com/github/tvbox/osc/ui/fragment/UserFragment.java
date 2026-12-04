@@ -91,8 +91,8 @@ public class UserFragment extends BaseLazyFragment {
         int paddingRight = getResources().getDimensionPixelSize(R.dimen.vs_0);
         int paddingBottom = getResources().getDimensionPixelSize(R.dimen.vs_20);
         tvHotList.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
-        // 海报行间距加大一点（用户反馈：两行海报贴太近），列间距保持不变
-        tvHotList.setSpacingWithMargins(0, getResources().getDimensionPixelSize(R.dimen.vs_10));
+        // 行间距用 item 自身 marginBottom 实现(item_user_hot_vod.xml)；
+        // TvRecyclerView.setSpacingWithMargins 在 V7GridLayoutManager 下实测会挤压重叠，禁用
         // 首页历史区已隐藏（用户要求：历史去"历史"菜单找），此页只保留站点推荐
         if (tvHistoryList != null) tvHistoryList.setVisibility(View.GONE);
     }
