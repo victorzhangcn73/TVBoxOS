@@ -362,7 +362,9 @@ public class VideoView<P extends AbstractPlayer> extends FrameLayout
                     holder.addCallback(new SurfaceHolder.Callback() {
                         @Override
                         public void surfaceCreated(SurfaceHolder holder) {
-                            addDisplay();
+                            // 去掉 addDisplay()：与下方 setDisplay(holder) 重复绑定，
+                            // 预览小窗Surface重建时会把视频帧送错Surface导致黑屏
+                            // 来源：上游 fab048a7「修正一处surface渲染的bug」
                             if (mRenderView != null) {
                                 mRenderView.setScaleType(mCurrentScreenScaleType);
                                 mRenderView.setVideoSize(mVideoSize[0], mVideoSize[1]);

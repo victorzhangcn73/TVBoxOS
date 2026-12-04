@@ -87,7 +87,12 @@ public class SurfaceRenderView extends SurfaceView implements IRenderView, Surfa
 
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
-
+        // 修复预览小窗/全屏切换时"有声音无画面"：Surface 创建后立即绑定播放器，
+        // 不等 surfaceChanged（尺寸变化时回调时机不稳定，视频帧会送到失效Surface）。
+        // 来源：上游 fab048a7「修正一处surface渲染的bug」
+        if (mMediaPlayer != null) {
+            mMediaPlayer.setDisplay(holder);
+        }
     }
 
     @Override
@@ -99,6 +104,9 @@ public class SurfaceRenderView extends SurfaceView implements IRenderView, Surfa
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
-
+        // Surface 销毁时通知播放器解绑，避免视频帧继续送往失效Surface（黑屏）
+        if (mMediaPlayer != null) {
+            mMediaPlayer.setDisplay(null);
+        }
     }
 }
