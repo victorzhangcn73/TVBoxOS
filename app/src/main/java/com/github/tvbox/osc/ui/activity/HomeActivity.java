@@ -86,6 +86,13 @@ public class HomeActivity extends BaseActivity {
     private LinearLayout contentLayout;
     private TextView tvDate;
     private TextView tvName;
+    // 第二版 UI 改造：顶栏功能按钮（从 UserFragment 提升上来）
+    private LinearLayout btnTopSearch;
+    private LinearLayout btnTopLive;
+    private LinearLayout btnTopHistory;
+    private LinearLayout btnTopFavorite;
+    private LinearLayout btnTopSetting;
+    private View topBarFocusCache; // 记住顶栏最后聚焦的按钮，从分类行按上键时回到它
     private TvRecyclerView mGridView;
     private NoScrollViewPager mViewPager;
     private SourceViewModel sourceViewModel;
@@ -251,16 +258,11 @@ public class HomeActivity extends BaseActivity {
 
         this.mGridView.setOnInBorderKeyEventListener(new TvRecyclerView.OnInBorderKeyEventListener() {
             public boolean onInBorderKeyEvent(int direction, View view) {
+                // 上键到顶栏：分类行边界向上 → 焦点回到顶栏按钮（第二版 UI 改造，
+                // 原先"上键刷新当前分类"的行为让位给顶栏焦点路由）
                 if (direction == View.FOCUS_UP) {
-                    BaseLazyFragment baseLazyFragment = fragments.get(sortFocused);
-                    if (baseLazyFragment instanceof UserFragment) {
-                        refreshHomeSort();
-                        return true;
-                    }
-                    if (baseLazyFragment instanceof GridFragment) {
-                        ((GridFragment) baseLazyFragment).forceRefresh();
-                        return true;
-                    }
+                    focusTopBar();
+                    return true;
                 }
                 if (direction != View.FOCUS_DOWN) {
                     return false;
@@ -310,7 +312,71 @@ public class HomeActivity extends BaseActivity {
             }
         });
         setLoadSir(this.contentLayout);
+        setupTopBarButtons();
         //mHandler.postDelayed(mFindFocus, 500);
+    }
+
+    /**
+     * 第二版 UI 改造：顶栏功能按钮（搜索/直播/历史/收藏/设置）。
+     * 原 UserFragment 菜单行移除，行为照搬（跳转目标一致）；
+     * 焦点背景用主题色胶囊，与源名/分类一致。
+     */
+    private void setupTopBarButtons() {
+        this.btnTopSearch = findViewById(R.id.btnTopSearch);
+        this.btnTopLive = findViewById(R.id.btnTopLive);
+        this.btnTopHistory = findViewById(R.id.btnTopHistory);
+        this.btnTopFavorite = findViewById(R.id.btnTopFavorite);
+        this.btnTopSetting = findViewById(R.id.btnTopSetting);
+        View.OnClickListener topClick = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                if (v.getId() == R.id.btnTopSearch) {
+                    jumpActivity(SearchActivity.class);
+                } else if (v.getId() == R.id.btnTopLive) {
+                    jumpActivity(LivePlayActivity.class);
+                } else if (v.getId() == R.id.btnTopHistory) {
+                    jumpActivity(HistoryActivity.class);
+                } else if (v.getId() == R.id.btnTopFavorite) {
+                    jumpActivity(CollectActivity.class);
+                } else if (v.getId() == R.id.btnTopSetting) {
+                    jumpActivity(SettingActivity.class);
+                }
+            }
+        };
+        View.OnFocusChangeListener topFocus = new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (hasFocus) {
+                    topBarFocusCache = v;
+                    v.animate().scaleX(1.08f).scaleY(1.08f).setDuration(250).setInterpolator(new BounceInterpolator()).start();
+                } else {
+                    v.animate().scaleX(1.0f).scaleY(1.0f).setDuration(250).start();
+                }
+            }
+        };
+        View[] bars = {btnTopSearch, btnTopLive, btnTopHistory, btnTopFavorite, btnTopSetting};
+        for (View b : bars) {
+            b.setBackground(com.github.tvbox.osc.util.ThemeHelper.focusPill(this, 12));
+            b.setOnClickListener(topClick);
+            b.setOnFocusChangeListener(topFocus);
+        }
+    }
+
+    /** 分类行按上键：焦点回顶栏（优先回到离开时的按钮）；顶栏被隐藏时先展开再聚焦 */
+    private void focusTopBar() {
+        final View target = (topBarFocusCache != null) ? topBarFocusCache : btnTopSearch;
+        if (topHide == 1) {
+            changeTop(false);
+            mHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isActivityUnavailable() && target != null) target.requestFocus();
+                }
+            }, 220);
+        } else {
+            target.requestFocus();
+        }
     }
 
 
