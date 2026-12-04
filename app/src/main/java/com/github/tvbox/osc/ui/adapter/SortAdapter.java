@@ -4,6 +4,7 @@ import com.chad.library.adapter.base.BaseQuickAdapter;
 import com.chad.library.adapter.base.BaseViewHolder;
 import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.bean.MovieSort;
+import com.github.tvbox.osc.util.ThemeHelper;
 
 import java.util.ArrayList;
 
@@ -20,5 +21,7 @@ public class SortAdapter extends BaseQuickAdapter<MovieSort.SortData, BaseViewHo
     @Override
     protected void convert(BaseViewHolder helper, MovieSort.SortData item) {
         helper.setText(R.id.tvTitle, item.name);
+        // 分类焦点背景应用主题色（最小可用方案：焦点/顶栏/分类主色）
+        helper.itemView.setBackground(ThemeHelper.focusPill(mContext, 20));
     }
 }

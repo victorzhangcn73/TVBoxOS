@@ -6,3 +6,5 @@ local.properties
 *.apk
 *.jks.bak
 proguardMapping.txt
+color-debug/
+*.log

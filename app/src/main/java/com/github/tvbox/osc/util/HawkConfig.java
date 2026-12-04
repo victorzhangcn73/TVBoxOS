@@ -6,6 +6,8 @@ package com.github.tvbox.osc.util;
  * @description:
  */
 public class HawkConfig {
+    // 主题配色：0=青绿(默认) 1=石墨蓝 2=暖橙。最小可用方案，只影响焦点/顶栏/分类主色
+    public static final String APP_THEME = "app_theme";
     public static final String API_URL = "api_url";
     public static final String EPG_URL = "epg_url";
     public static final String SHOW_PREVIEW = "show_preview";

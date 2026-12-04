@@ -26,6 +26,9 @@ import java.util.regex.Pattern;
  */
 public class DefaultConfig {
 
+    /** 首页第一个分类的名称：改为"站点推荐"（原"主页"，内容=源接口home列表/历史，历史已隐藏） */
+    private static final String HOME_CATEGORY_NAME = "站点推荐";
+
     public static List<MovieSort.SortData> adjustSort(String sourceKey, List<MovieSort.SortData> list, boolean withMy) {
         List<MovieSort.SortData> data = new ArrayList<>();
         if (sourceKey != null && list != null) {
@@ -37,7 +40,7 @@ public class DefaultConfig {
                     data.add(sortData);
                 }
                 if (withMy)
-                    data.add(0, new MovieSort.SortData("my0", "主页"));
+                    data.add(0, new MovieSort.SortData("my0", HOME_CATEGORY_NAME));
                 Collections.sort(data);
                 return data;
             }
@@ -61,7 +64,7 @@ public class DefaultConfig {
             }
         }
         if (withMy)
-            data.add(0, new MovieSort.SortData("my0", "主页"));
+            data.add(0, new MovieSort.SortData("my0", HOME_CATEGORY_NAME));
         Collections.sort(data);
         return data;
     }

@@ -102,8 +102,8 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
         int paddingRight = getResources().getDimensionPixelSize(R.dimen.vs_0);
         int paddingBottom = getResources().getDimensionPixelSize(R.dimen.vs_20);
         tvHotList.setPadding(paddingLeft, paddingTop, paddingRight, paddingBottom);
-        // 历史区：每次回到首页都刷新最近的 10 条播放记录
-        initHistoryData();
+        // 首页历史区已隐藏（用户要求：历史去"历史"菜单找），此页只保留站点推荐
+        if (tvHistoryList != null) tvHistoryList.setVisibility(View.GONE);
     }
 
     @Override
@@ -317,7 +317,8 @@ public class UserFragment extends BaseLazyFragment implements View.OnClickListen
         // TV 焦点修复：历史为空时隐藏这一行。
         // 空 TvRecyclerView 内没有可聚焦子项，遥控器"下键"的焦点搜索会卡在这里，
         // 导致菜单区按下键到不了推荐区；GONE 后焦点直接落到 tvHotList
-        tvHistoryList.setVisibility(vodInfoList.isEmpty() ? View.GONE : View.VISIBLE);
+        // 首页历史区已隐藏（用户要求：历史去"历史"菜单找），始终 GONE 避免焦点落空列表
+        tvHistoryList.setVisibility(View.GONE);
     }
 
     private void initHomeHotVod(HomeHotVodAdapter adapter) {

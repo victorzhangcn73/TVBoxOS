@@ -165,6 +165,12 @@ public class HomeActivity extends BaseActivity {
         this.topLayout = findViewById(R.id.topLayout);
         this.tvDate = findViewById(R.id.tvDate);
         this.tvName = findViewById(R.id.tvName);
+        // 源名按钮套主题色胶囊（最小可用方案；点击/长按行为完全不变）
+        this.tvName.setBackground(com.github.tvbox.osc.util.ThemeHelper.pill(
+                this, com.github.tvbox.osc.util.ThemeHelper.accent(this), 20));
+        this.tvName.setPadding(
+                getResources().getDimensionPixelSize(R.dimen.vs_20), 0,
+                getResources().getDimensionPixelSize(R.dimen.vs_20), 0);
         this.contentLayout = findViewById(R.id.contentLayout);
         this.mGridView = findViewById(R.id.mGridView);
         this.mViewPager = findViewById(R.id.mViewPager);

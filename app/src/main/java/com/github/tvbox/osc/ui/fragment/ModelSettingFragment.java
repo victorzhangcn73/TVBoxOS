@@ -99,6 +99,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private TextView tvRecStyleText;
     private TextView tvIjkCachePlay;
     private TextView tvMaxFps;
+    private TextView tvAppTheme;
+    private TipDialog themeDialog;
     private TipDialog maxFpsDialog;
     private TextView tvHomeDefaultShow;
     private ApiDialog apiDialog;
@@ -154,6 +156,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvIjkCachePlay = findViewById(R.id.tvIjkCachePlay);
         tvMaxFps = findViewById(R.id.tvMaxFps);
         tvMaxFps.setText(Hawk.get(HawkConfig.IJK_MAX_FPS, 30) + "fps");
+        tvAppTheme = findViewById(R.id.tvAppTheme);
+        tvAppTheme.setText(com.github.tvbox.osc.util.ThemeHelper.name(getContext()));
         tvMediaCodec.setText(Hawk.get(HawkConfig.IJK_CODEC, "硬解码"));
         tvDebugOpen.setText(Hawk.get(HawkConfig.DEBUG_OPEN, false) ? "已打开" : "已关闭");
         tvParseWebView.setText(Hawk.get(HawkConfig.PARSE_WEBVIEW, true) ? "系统自带" : "XWalkView");
@@ -858,6 +862,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         });
 
         findViewById(R.id.llIjkCachePlay).setOnClickListener((view -> onClickIjkCachePlay(view)));
+        findViewById(R.id.llAppTheme).setOnClickListener((view -> onClickAppTheme(view)));
         findViewById(R.id.llMaxFps).setOnClickListener((view -> onClickMaxFps(view)));
         findViewById(R.id.llClearCache).setOnClickListener((view -> onClickClearCache(view)));
     }
@@ -960,6 +965,34 @@ public class ModelSettingFragment extends BaseLazyFragment {
         FastClickCheckUtil.check(v);
         Hawk.put(HawkConfig.IJK_CACHE_PLAY, !Hawk.get(HawkConfig.IJK_CACHE_PLAY, false));
         tvIjkCachePlay.setText(Hawk.get(HawkConfig.IJK_CACHE_PLAY, false) ? "开启" : "关闭");
+    }
+
+    private void onClickAppTheme(View v) {
+        FastClickCheckUtil.check(v);
+        int current = com.github.tvbox.osc.util.ThemeHelper.current(getContext());
+        final int next = (current + 1) % 3;
+        Hawk.put(HawkConfig.APP_THEME, next);
+        tvAppTheme.setText(com.github.tvbox.osc.util.ThemeHelper.names()[next]);
+        themeDialog = new TipDialog(mActivity,
+                "主题配色切换为「" + com.github.tvbox.osc.util.ThemeHelper.names()[next] + "」，重启应用后生效。是否立即重启？",
+                "稍后重启", "立即重启",
+                new TipDialog.OnListener() {
+                    @Override
+                    public void left() {
+                        if (themeDialog != null) themeDialog.dismiss();
+                    }
+
+                    @Override
+                    public void right() {
+                        if (themeDialog != null) themeDialog.dismiss();
+                        restartApp();
+                    }
+
+                    @Override
+                    public void cancel() {
+                    }
+                });
+        themeDialog.show();
     }
 
     private void onClickMaxFps(View v) {
