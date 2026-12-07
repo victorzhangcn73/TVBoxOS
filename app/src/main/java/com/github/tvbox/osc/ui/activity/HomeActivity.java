@@ -146,21 +146,6 @@ public class HomeActivity extends BaseActivity {
             return;
         }
         com.github.tvbox.osc.util.UpgradeRestartFlag.clear(this);
-        // PY 测试包：上次崩溃过则先弹诊断页（native 崩溃不走 Java handler 时的兜底）
-        if (com.github.tvbox.osc.BuildConfig.FLAVOR != null
-                && com.github.tvbox.osc.BuildConfig.FLAVOR.contains("python")) {
-            java.io.File crash = com.github.tvbox.osc.util.PyCrashHandler.lastCrashFile(this);
-            if (crash != null) {
-                String text = "文件: " + crash.getName() + "\n\n"
-                        + com.github.tvbox.osc.util.PyCrashHandler.readCrashFile(crash);
-                try {
-                    Intent ci = new Intent(this, CrashActivity.class);
-                    ci.putExtra("text", text);
-                    startActivity(ci);
-                } catch (Throwable ignored) {
-                }
-            }
-        }
         EventBus.getDefault().register(this);
         eventBusRegistered = true;
         ControlManager.get().startServer();
