@@ -862,7 +862,8 @@ public class HomeActivity extends BaseActivity {
                 dismissSiteSwitchDialog();
                 previousHomeSource = ApiConfig.get().getHomeSourceBean();
                 ApiConfig.get().setSourceBean(value);
-                refreshHome(false);
+                // 切源必须清 sortCache + 置 refreshHomeRec，否则"站点推荐"仍显示上一源的缓存
+                refreshHomeSort();
             }
             @Override
             public String getDisplay(SourceBean val) {

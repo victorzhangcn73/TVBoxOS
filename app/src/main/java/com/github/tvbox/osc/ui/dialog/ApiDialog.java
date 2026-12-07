@@ -195,14 +195,11 @@ public class ApiDialog extends BaseDialog {
         String newLiveApi = inputApiLive.getText().toString().trim();
         if (!newApi.isEmpty()) {
             HistoryHelper.setApiHistory(newApi);
-            if (!newApi.equals(Hawk.get(HawkConfig.API_URL, newApi))) {
-                inputApiLive.setText(newApi);
-                newLiveApi = newApi;
-            }
         }
         if (!newLiveApi.isEmpty()) {
             HistoryHelper.setLiveApiHistory(newLiveApi);
         }
+        // 点播/直播独立保存：改点播地址不再覆盖直播框（用户要求可分别配不同源）
         Hawk.put(HawkConfig.LIVE_API_URL, newLiveApi);
         if (listener != null) listener.onchange(newApi);
         dismiss();

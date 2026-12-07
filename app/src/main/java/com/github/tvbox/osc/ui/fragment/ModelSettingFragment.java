@@ -385,8 +385,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
                             HistoryHelper.clearApiLineList();
                         }
                         Hawk.put(HawkConfig.API_URL, value);
-                        Hawk.put(HawkConfig.LIVE_API_URL, value);
-                        HistoryHelper.setLiveApiHistory(value);
+                        // 点播/直播独立：历史选择只切点播，不覆盖直播配置
                         tvApi.setText(value);
                         refreshApiLineText();
                         dialog.dismiss();
@@ -431,8 +430,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
                             return;
                         }
                         Hawk.put(HawkConfig.API_URL, newApi);
-                        Hawk.put(HawkConfig.LIVE_API_URL, newApi);
-                        HistoryHelper.setLiveApiHistory(newApi);
+                        // 点播/直播独立：线路选择只切点播，不覆盖直播配置
                         tvApi.setText(newApi);
                         refreshApiLineText();
                         dialog.dismiss();
