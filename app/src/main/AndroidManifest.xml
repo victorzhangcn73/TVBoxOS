@@ -74,6 +74,12 @@
             android:name=".ui.activity.LocalFileActivity"
             android:screenOrientation="sensorLandscape" />
 
+        <!-- PY 测试包崩溃诊断页（仅 python flavor 使用） -->
+        <activity
+            android:name=".ui.activity.CrashActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+
         <service
             android:name=".dlna.DLNACastService"
             android:exported="false" />

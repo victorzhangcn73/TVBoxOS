@@ -40,6 +40,10 @@ public class App extends MultiDexApplication {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        // PY 测试包专用：崩溃堆栈直接显示到屏幕，正式 java 版不安装
+        if (BuildConfig.FLAVOR != null && BuildConfig.FLAVOR.contains("python")) {
+            com.github.tvbox.osc.util.PyCrashHandler.install(this);
+        }
         initParams();
         // OKGo
         OkGoHelper.init(); //台标获取
