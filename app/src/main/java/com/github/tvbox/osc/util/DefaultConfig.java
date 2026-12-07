@@ -29,6 +29,12 @@ public class DefaultConfig {
     /** 首页第一个分类的名称：改为"站点推荐"（原"主页"，内容=源接口home列表/历史，历史已隐藏） */
     private static final String HOME_CATEGORY_NAME = "站点推荐";
 
+    /**
+     * 整理分类列表。
+     * ★站点推荐(my0)策略：只在该源自身没有提供任何分类时才添加（承载推荐内容/避免空列表）；
+     * 源有分类(如"小说/评书")时不再强塞——用户要求"站点有什么就显示什么"，
+     * 切源后直接进入该源第一个真实分类。
+     */
     public static List<MovieSort.SortData> adjustSort(String sourceKey, List<MovieSort.SortData> list, boolean withMy) {
         List<MovieSort.SortData> data = new ArrayList<>();
         if (sourceKey != null && list != null) {
@@ -39,31 +45,22 @@ public class DefaultConfig {
                         sortData.filters = new ArrayList<>();
                     data.add(sortData);
                 }
-                if (withMy)
+                // 源有分类时不加"站点推荐"，只在完全无分类时保留一个入口
+                if (withMy && data.isEmpty())
                     data.add(0, new MovieSort.SortData("my0", HOME_CATEGORY_NAME));
                 Collections.sort(data);
                 return data;
             }
-            ArrayList<String> categories = sb.getCategories();
-            if (!categories.isEmpty()) {
-                for (String cate : categories) {
-                    for (MovieSort.SortData sortData : list) {
-                        if (sortData.name.equals(cate)) {
-                            if (sortData.filters == null)
-                                sortData.filters = new ArrayList<>();
-                            data.add(sortData);
-                        }
-                    }
-                }
-            } else {
-                for (MovieSort.SortData sortData : list) {
-                    if (sortData.filters == null)
-                        sortData.filters = new ArrayList<>();
-                    data.add(sortData);
-                }
+            // 按用户要求"站点有什么就显示什么"：不再用配置里的 categories 白名单过滤，
+            // 直接展示源 home 接口返回的全部分类（避免源返回了但白名单没列的分类被吞掉）
+            for (MovieSort.SortData sortData : list) {
+                if (sortData.filters == null)
+                    sortData.filters = new ArrayList<>();
+                data.add(sortData);
             }
         }
-        if (withMy)
+        // 源有分类时不加"站点推荐"，只在完全无分类时保留一个入口
+        if (withMy && data.isEmpty())
             data.add(0, new MovieSort.SortData("my0", HOME_CATEGORY_NAME));
         Collections.sort(data);
         return data;
