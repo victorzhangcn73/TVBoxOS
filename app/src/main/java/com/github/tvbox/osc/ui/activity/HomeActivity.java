@@ -380,10 +380,11 @@ public class HomeActivity extends BaseActivity {
                 showSuccess();
                 clearHomePages();
                 List<MovieSort.SortData> newSortData;
+                boolean hasRecommend = absXml != null && absXml.videoList != null && !absXml.videoList.isEmpty();
                 if (absXml != null && absXml.classes != null && absXml.classes.sortList != null) {
-                    newSortData = DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), absXml.classes.sortList, true);
+                    newSortData = DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), absXml.classes.sortList, true, hasRecommend);
                 } else {
-                    newSortData = DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true);
+                    newSortData = DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true, hasRecommend);
                 }
                 updateSortData(newSortData);
                 initViewPager(absXml);
@@ -968,7 +969,7 @@ public class HomeActivity extends BaseActivity {
         showSuccess();
         cancelHomeSortLoading();
         clearHomePages();
-        sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true));
+        sortAdapter.setNewData(DefaultConfig.adjustSort(ApiConfig.get().getHomeSourceBean().getKey(), new ArrayList<>(), true, false));
         initViewPager(null);
         tvName.clearAnimation();
     }

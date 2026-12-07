@@ -31,11 +31,13 @@ public class DefaultConfig {
 
     /**
      * 整理分类列表。
-     * ★站点推荐(my0)策略：只在该源自身没有提供任何分类时才添加（承载推荐内容/避免空列表）；
-     * 源有分类(如"小说/评书")时不再强塞——用户要求"站点有什么就显示什么"，
-     * 切源后直接进入该源第一个真实分类。
+     * ★站点推荐(my0)策略：
+     * - 源有推荐内容(videoList非空) → 显示"站点推荐"（用户要求有内容就要显示）；
+     * - 源无推荐内容但有真实分类(如"小说/评书") → 不强塞站点推荐，直接进入真实分类
+     *   （用户要求"站点有什么就显示什么"）；
+     * - 源既无推荐也无分类 → 保留 my0 避免空列表。
      */
-    public static List<MovieSort.SortData> adjustSort(String sourceKey, List<MovieSort.SortData> list, boolean withMy) {
+    public static List<MovieSort.SortData> adjustSort(String sourceKey, List<MovieSort.SortData> list, boolean withMy, boolean hasRecommend) {
         List<MovieSort.SortData> data = new ArrayList<>();
         if (sourceKey != null && list != null) {
             SourceBean sb = ApiConfig.get().getSource(sourceKey);
@@ -45,8 +47,7 @@ public class DefaultConfig {
                         sortData.filters = new ArrayList<>();
                     data.add(sortData);
                 }
-                // 源有分类时不加"站点推荐"，只在完全无分类时保留一个入口
-                if (withMy && data.isEmpty())
+                if (withMy && (data.isEmpty() || hasRecommend))
                     data.add(0, new MovieSort.SortData("my0", HOME_CATEGORY_NAME));
                 Collections.sort(data);
                 return data;
@@ -59,8 +60,7 @@ public class DefaultConfig {
                 data.add(sortData);
             }
         }
-        // 源有分类时不加"站点推荐"，只在完全无分类时保留一个入口
-        if (withMy && data.isEmpty())
+        if (withMy && (data.isEmpty() || hasRecommend))
             data.add(0, new MovieSort.SortData("my0", HOME_CATEGORY_NAME));
         Collections.sort(data);
         return data;
