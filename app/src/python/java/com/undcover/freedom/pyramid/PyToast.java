@@ -1,6 +1,8 @@
 package com.undcover.freedom.pyramid;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Toast;
 
 
@@ -44,15 +46,30 @@ public class PyToast {
      * @param duration
      */
     public static void showCancelableToast(String msg, int duration) {
-        if (innerToast != null) {
-            innerToast.cancel();
-        }
-
-        innerToast = Toast.makeText(mContext, msg, duration);
-        innerToast.show();
+        if (mContext == null) return;
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (innerToast != null) innerToast.cancel();
+                    innerToast = Toast.makeText(mContext.getApplicationContext(), msg, duration);
+                    innerToast.show();
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 
     public static void showMessage(String msg, int duration) {
-        Toast.makeText(mContext, msg, duration).show();
+        if (mContext == null) return;
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Toast.makeText(mContext.getApplicationContext(), msg, duration).show();
+                } catch (Throwable ignored) {
+                }
+            }
+        });
     }
 }
