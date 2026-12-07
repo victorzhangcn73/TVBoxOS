@@ -1073,7 +1073,12 @@ public class DetailActivity extends BaseActivity {
         hadQuickStart = true;
         OkGo.getInstance().cancelTag("quick_search");
         quickSearchWord.clear();
-        searchTitle = mVideo.name;
+        // 详情为空时 mVideo 未赋值(null)，必须用列表传进来的片名兜底，否则空指针闪退
+        searchTitle = mVideo != null && !TextUtils.isEmpty(mVideo.name) ? mVideo.name : vod_name;
+        if (TextUtils.isEmpty(searchTitle)) {
+            hadQuickStart = false;
+            return;
+        }
         quickSearchData.clear();
         quickSearchWord.addAll(SearchHelper.splitWords(searchTitle));
         // 分词
