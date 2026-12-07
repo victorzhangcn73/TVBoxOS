@@ -15,7 +15,7 @@ android {
             abiFilters "armeabi-v7a", "arm64-v8a"
         }
         python {
-            buildPython("C:/Users/LinYongHui/AppData/Local/Programs/Python/Python37/python.exe")
+            buildPython("C:/Users/LinYongHui/AppData/Roaming/uv/python/cpython-3.10-windows-x86_64-none/python.exe")
             pip {
                 install "lxml"
                 install "ujson"
