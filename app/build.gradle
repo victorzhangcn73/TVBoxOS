@@ -80,6 +80,7 @@ android {
         }
         python32 {
             dimension "mode"
+            applicationIdSuffix ".pytest"
             minSdkVersion 19
             ndk {
                 //noinspection ChromeOsAbiSupport
