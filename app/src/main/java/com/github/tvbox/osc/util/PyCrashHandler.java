@@ -73,12 +73,12 @@ public class PyCrashHandler implements Thread.UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(final Thread t, final Throwable e) {
-        final String stack;
+        String stackTmp = String.valueOf(e);
         try {
-            stack = Log.getStackTraceString(e);
+            stackTmp = Log.getStackTraceString(e);
         } catch (Throwable ignored) {
-            stack = String.valueOf(e);
         }
+        final String stack = stackTmp;
         final String logcat = readLogcat();
         final String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new Date());
         final String text = "时间: " + time + "\n线程: " + t.getName() + " (id=" + t.getId() + ")\n"
