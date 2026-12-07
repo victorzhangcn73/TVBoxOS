@@ -10,6 +10,8 @@ import android.graphics.PointF;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Html;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -913,6 +915,8 @@ public class DetailActivity extends BaseActivity {
                     showEmpty();
                     llPlayerFragmentContainer.setVisibility(View.GONE);
                     llPlayerFragmentContainerBlock.setVisibility(View.GONE);
+                    // 详情为空：PY 源自动换源（片名全源快搜→切同名影片）
+                    tryAutoSwitchSourceOnEmptyDetail();
                 }
             }
         });
@@ -955,6 +959,47 @@ public class DetailActivity extends BaseActivity {
 
 
     private boolean isFirstLoad = true;
+
+    // ===== 详情为空自动换源（PY/无详情源用片名全源快搜后自动切换）=====
+    // 豆瓣 PY 这类源只有榜单列表、detailContent 返回空；OK版的行为是自动用片名
+    // 到其他资源站找同名影片并切过去。这里只在"当前源 api 含 .py 且详情为空"时触发，
+    // 且每次进入详情页只尝试一次，避免误伤正常源的网络抖动或陷入换源死循环。
+    private boolean autoSwitchSourceActive = false;   // 正在等自动换源快搜结果
+    private boolean autoSwitchSourceAttempted = false; // 本次详情已尝试过自动换源
+    private final Handler autoSwitchHandler = new Handler(Looper.getMainLooper());
+    private final Runnable autoSwitchSourceTimeout = new Runnable() {
+        @Override
+        public void run() {
+            if (!autoSwitchSourceActive) return;
+            autoSwitchSourceActive = false;
+            showEmpty();
+            Toast.makeText(DetailActivity.this, "已自动换源但未找到可播放的同名影片", Toast.LENGTH_SHORT).show();
+        }
+    };
+
+    /** 当前源是否为 PY 类（无详情能力）源 */
+    private boolean isPySource(String key) {
+        try {
+            SourceBean bean = ApiConfig.get().getSource(key);
+            return bean != null && bean.getApi() != null && bean.getApi().contains(".py");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** 详情为空时：PY 源自动用片名全源快搜并切到同名影片 */
+    private void tryAutoSwitchSourceOnEmptyDetail() {
+        if (autoSwitchSourceAttempted) return;
+        if (TextUtils.isEmpty(vod_name)) return;
+        if (!isPySource(sourceKey)) return;
+        autoSwitchSourceAttempted = true;
+        autoSwitchSourceActive = true;
+        // 8 秒没找到结果就恢复空态，避免一直转圈
+        autoSwitchHandler.postDelayed(autoSwitchSourceTimeout, 8000);
+        Toast.makeText(this, "当前源无详情，自动搜索其他资源站…", Toast.LENGTH_SHORT).show();
+        startQuickSearch();
+    }
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void refresh(RefreshEvent event) {
         if (event.type == RefreshEvent.TYPE_REFRESH) {
@@ -1109,6 +1154,22 @@ public class DetailActivity extends BaseActivity {
                 if (video.sourceKey.equals(sourceKey) && video.id.equals(vodId))
                     continue;
                 data.add(video);
+            }
+            // 自动换源模式：拿到第一个同名结果就直接切过去，不弹快搜窗
+            if (autoSwitchSourceActive && !data.isEmpty()) {
+                autoSwitchSourceActive = false;
+                autoSwitchHandler.removeCallbacks(autoSwitchSourceTimeout);
+                final Movie.Video target = data.get(0);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(DetailActivity.this, "已自动切换到：" + target.name, Toast.LENGTH_SHORT).show();
+                        vod_name = target.name;
+                        vod_picture = target.pic;
+                        loadDetail(target.id, target.sourceKey);
+                    }
+                });
+                return;
             }
             quickSearchData.addAll(data);
             EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_QUICK_SEARCH, data));
@@ -1295,6 +1356,7 @@ public class DetailActivity extends BaseActivity {
         OkGo.getInstance().cancelTag("fenci");
         OkGo.getInstance().cancelTag("detail");
         OkGo.getInstance().cancelTag("quick_search");
+        autoSwitchHandler.removeCallbacks(autoSwitchSourceTimeout);
         releasePlayFragment();
         EventBus.getDefault().unregister(this);
     }
