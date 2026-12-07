@@ -13,7 +13,7 @@ android {
         targetSdkVersion 28
         ndk {
             //noinspection ChromeOsAbiSupport
-            abiFilters "armeabi-v7a"
+            abiFilters "armeabi-v7a", "arm64-v8a"
         }
         python {
             version "3.8"
@@ -35,14 +35,14 @@ android {
         debug {
             ndk {
                 //noinspection ChromeOsAbiSupport
-                abiFilters 'armeabi-v7a'
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
             }
         }
         release {
             minifyEnabled false
             ndk {
                 //noinspection ChromeOsAbiSupport
-                abiFilters 'armeabi-v7a'
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
             }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
