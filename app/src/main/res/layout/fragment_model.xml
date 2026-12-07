@@ -13,7 +13,7 @@
         android:scrollbars="none">
 
         <!-- 设置页统一网格：一行3个等宽按钮，同高vs_50/同字号ts_24/同边距；
-             按功能分组：线路源 → 播放器 → 界面 → 工具；llApiLine/llDebug 条件显示 -->
+             按功能分组：线路源(含直播线路) → 播放器(IJK解码/IJK缓存同行) → 界面 → 工具 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -208,6 +208,48 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/llLiveLine"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="直播线路"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvLiveLine"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/autoSwitchLine"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
@@ -248,6 +290,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llDns"
@@ -290,14 +340,48 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
+            <LinearLayout
+                android:id="@+id/llParseWebVew"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_0"
+                android:layout_marginRight="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="嗅探内核"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvParseWebView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/llPlay"
@@ -340,6 +424,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llMediaCodec"
@@ -364,6 +456,48 @@
                     android:textSize="@dimen/ts_24" />
                 <TextView
                     android:id="@+id/tvMediaCodec"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:ellipsize="middle"
+                    android:singleLine="true"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_10"
+                    android:layout_marginStart="@dimen/vs_10"
+                    android:text="&gt;"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/llIjkCachePlay"
+                android:layout_width="@dimen/vs_0"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_10"
+                android:layout_marginRight="@dimen/vs_0"
+                android:layout_weight="1"
+                android:background="@drawable/shape_setting_model_focus"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingLeft="@dimen/vs_15"
+                android:paddingRight="@dimen/vs_15">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:text="IJK缓存"
+                    android:textColor="@android:color/white"
+                    android:textSize="@dimen/ts_24" />
+                <TextView
+                    android:id="@+id/tvIjkCachePlay"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="@dimen/vs_10"
@@ -518,56 +652,6 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/llIjkCachePlay"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_10"
-                android:layout_marginRight="@dimen/vs_0"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="IJK缓存"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvIjkCachePlay"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
-
-            <LinearLayout
                 android:id="@+id/m3u8Ad"
                 android:layout_width="@dimen/vs_0"
                 android:layout_height="match_parent"
@@ -608,6 +692,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/danmuOpen"
@@ -692,14 +784,6 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/showPreview"
@@ -742,6 +826,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/tvHomeLive"
@@ -826,14 +918,6 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llHomeRecStyle"
@@ -876,6 +960,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llSearchView"
@@ -960,14 +1052,6 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llAppTheme"
@@ -1010,6 +1094,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llWp"
@@ -1074,56 +1166,6 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/llParseWebVew"
-                android:layout_width="@dimen/vs_0"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="@dimen/vs_0"
-                android:layout_marginRight="@dimen/vs_10"
-                android:layout_weight="1"
-                android:background="@drawable/shape_setting_model_focus"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingLeft="@dimen/vs_15"
-                android:paddingRight="@dimen/vs_15">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="嗅探内核"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-                <TextView
-                    android:id="@+id/tvParseWebView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:ellipsize="middle"
-                    android:singleLine="true"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/vs_10"
-                    android:layout_marginStart="@dimen/vs_10"
-                    android:text="&gt;"
-                    android:textColor="@android:color/white"
-                    android:textSize="@dimen/ts_24" />
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/llSearchTv"
@@ -1166,6 +1208,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llHistoryNum"
@@ -1208,14 +1258,6 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llClearCache"
@@ -1280,6 +1322,14 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_50"
+            android:layout_marginBottom="@dimen/vs_15"
+            android:focusable="false"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llAbout"
@@ -1312,14 +1362,6 @@
                     android:textColor="@android:color/white"
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/vs_50"
-            android:layout_marginBottom="@dimen/vs_15"
-            android:focusable="false"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/llDebug"
@@ -1363,6 +1405,7 @@
                     android:textSize="@dimen/ts_24" />
             </LinearLayout>
         </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 </FrameLayout>

@@ -124,7 +124,8 @@ public class UserFragment extends BaseLazyFragment {
         }
         String tvRate="";
         if(Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 1){
-          tvRate= homeSourceRec!=null?"站点推荐":"豆瓣热播";
+          // 站点推荐模式始终显示"站点推荐"；无推荐数据时列表为空，不回退豆瓣
+          tvRate="站点推荐";
         }else{
           tvRate="豆瓣热播";
         }
@@ -295,12 +296,18 @@ public class UserFragment extends BaseLazyFragment {
     }
 
     private void initHomeHotVod(HomeHotVodAdapter adapter) {
-        if (Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC) == 1) {
+        int homeRec = Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC);
+        if (homeRec == 1) {
+            // "站点推荐"模式：只显示当前源自己的推荐；源没有推荐就留空，
+            // 绝不回退豆瓣热播——否则切到无推荐源时会显示豆瓣电影（用户实测串源现象）
             if (homeSourceRec != null) {
                 adapter.setNewData(homeSourceRec);
-                return;
+            } else {
+                adapter.setNewData(new ArrayList<Movie.Video>());
             }
+            return;
         }
+        // 仅"豆瓣热播"模式(HOME_REC=0)才加载豆瓣
         setDouBanData(adapter);
     }
 

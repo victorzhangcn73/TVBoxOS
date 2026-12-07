@@ -84,9 +84,11 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private TextView tvScale;
     private TextView tvApi;
     private TextView tvApiLine;
+    private TextView tvLiveLine;
     private View llApi;
     private View llApiHistory;
     private View llApiLine;
+    private View llLiveLine;
     private TextView tvHomeApi;
     private TextView tvDns;
     private TextView tvHomeRec;
@@ -146,8 +148,10 @@ public class ModelSettingFragment extends BaseLazyFragment {
         llApi = findViewById(R.id.llApi);
         llApiHistory = findViewById(R.id.llApiHistory);
         llApiLine = findViewById(R.id.llApiLine);
+        llLiveLine = findViewById(R.id.llLiveLine);
         tvApi = findViewById(R.id.tvApi);
         tvApiLine = findViewById(R.id.tvApiLine);
+        tvLiveLine = findViewById(R.id.tvLiveLine);
         tvHomeApi = findViewById(R.id.tvHomeApi);
         tvDns = findViewById(R.id.tvDns);
         tvHomeRec = findViewById(R.id.tvHomeRec);
@@ -163,6 +167,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvParseWebView.setText(Hawk.get(HawkConfig.PARSE_WEBVIEW, true) ? "系统自带" : "XWalkView");
         tvApi.setText(Hawk.get(HawkConfig.API_URL, ""));
         refreshApiLineText();
+        refreshLiveLineText();
 
         tvDns.setText(OkGoHelper.dnsHttpsList.get(Hawk.get(HawkConfig.DOH_URL, 0)));
         tvHomeRec.setText(getHomeRecName(Hawk.get(HawkConfig.HOME_REC, HawkConfig.DEFAULT_HOME_REC)));
@@ -448,6 +453,42 @@ public class ModelSettingFragment extends BaseLazyFragment {
             }
         });
 
+        // 直播线路：独立于点播线路，选直播历史里的地址，只写 LIVE_API_URL
+        findViewById(R.id.llLiveLine).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FastClickCheckUtil.check(v);
+                ArrayList<String> history = Hawk.get(HawkConfig.LIVE_API_HISTORY, new ArrayList<String>());
+                if (history.isEmpty()) {
+                    Toast.makeText(mContext, "直播线路为空，请先在配置对话框的“直播”栏添加", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String current = Hawk.get(HawkConfig.LIVE_API_URL, "");
+                int idx = history.indexOf(current);
+                if (idx < 0) idx = 0;
+                ApiHistoryDialog dialog = new ApiHistoryDialog(mActivity);
+                dialog.setTip("直播线路选择");
+                dialog.setAdapter(new ApiHistoryDialogAdapter.SelectDialogInterface() {
+                    @Override
+                    public void click(String value) {
+                        String oldLive = Hawk.get(HawkConfig.LIVE_API_URL, "");
+                        Hawk.put(HawkConfig.LIVE_API_URL, value);
+                        HistoryHelper.setLiveApiHistory(value);
+                        refreshLiveLineText();
+                        dialog.dismiss();
+                        if (!oldLive.equals(value)) {
+                            restartAppAfterConfigChanged();
+                        }
+                    }
+
+                    @Override
+                    public void del(String value, ArrayList<String> data) {
+                        Hawk.put(HawkConfig.LIVE_API_HISTORY, data);
+                    }
+                }, history, idx);
+                dialog.show();
+            }
+        });
 
         findViewById(R.id.llMediaCodec).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -920,6 +961,23 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvApiLine.setText(lineName);
     }
 
+    /** 直播线路：显示当前 LIVE_API_URL（与点播线路独立） */
+    private void refreshLiveLineText() {
+        if (tvLiveLine == null) return;
+        String live = Hawk.get(HawkConfig.LIVE_API_URL, "");
+        if (live.isEmpty()) live = Hawk.get(HawkConfig.API_URL, "");
+        // 配置 URL 可能很长，显示域名部分即可
+        String display = live;
+        try {
+            java.net.URI uri = java.net.URI.create(live);
+            String host = uri.getHost();
+            if (host != null && !host.isEmpty()) display = host;
+        } catch (Throwable ignored) {
+        }
+        if (display.length() > 18) display = display.substring(0, 18) + "…";
+        tvLiveLine.setText(display);
+    }
+
     private void refreshDanmuApiText() {
         if (tvDanmuApiText == null) return;
         if (DanmakuApi.isUseDefault()) {
@@ -936,6 +994,11 @@ public class ModelSettingFragment extends BaseLazyFragment {
     }
 
     private void updateApiRowWeight(boolean showLine) {
+        // 设置页已改为一行3个等宽格，旧版 3.08:1 权重逻辑会破坏等宽，禁用
+        return;
+    }
+
+    private void updateApiRowWeightLegacy(boolean showLine) {
         if (llApi == null) return;
         LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) llApi.getLayoutParams();
         params.weight = showLine ? 1.0f : 3.08f;
