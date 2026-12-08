@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.media.MediaPlayer;
 import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
@@ -129,6 +130,7 @@ import master.flame.danmaku.ui.widget.DanmakuView;
 import tv.danmaku.ijk.media.player.IMediaPlayer;
 import tv.danmaku.ijk.media.player.IjkTimedText;
 import xyz.doikki.videoplayer.player.AbstractPlayer;
+import xyz.doikki.videoplayer.player.AndroidMediaPlayer;
 import xyz.doikki.videoplayer.player.ProgressManager;
 import xyz.doikki.videoplayer.player.VideoView;
 
@@ -586,6 +588,29 @@ public class PlayFragment extends BaseLazyFragment {
                 && left.trackId == right.trackId;
     }
 
+    // 把系统播放器的原生音轨组装成统一 TrackInfo（player 模块不便依赖 app 的 TrackInfo，故在 app 层构造）
+    private TrackInfo buildSystemTrackInfo(AndroidMediaPlayer player) {
+        MediaPlayer.TrackInfo[] tracks = player.getTrackInfoArray();
+        if (tracks == null || tracks.length == 0) return null;
+        TrackInfo data = new TrackInfo();
+        int selected = player.getSelectedAudioTrack();
+        int index = 0;
+        for (MediaPlayer.TrackInfo info : tracks) {
+            if (info.getTrackType() == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO) {
+                String language = info.getLanguage();
+                TrackInfoBean bean = new TrackInfoBean();
+                bean.trackId = index;
+                bean.language = language == null ? "" : language;
+                bean.name = (data.getAudio().size() + 1) + "：" +
+                        (language != null && !language.isEmpty() && !language.equals("und") ? language : "音轨" + (data.getAudio().size() + 1));
+                bean.selected = index == selected;
+                data.addAudio(bean);
+            }
+            index++;
+        }
+        return data.getAudio().isEmpty() ? null : data;
+    }
+
     void selectMyAudioTrack() {
         AbstractPlayer mediaPlayer = mVideoView.getMediaPlayer();
         TrackInfo trackInfo = null;
@@ -594,6 +619,9 @@ public class PlayFragment extends BaseLazyFragment {
         }
         if (mediaPlayer instanceof ExoPlayer) {
             trackInfo = ((ExoPlayer)mediaPlayer).getTrackInfo();
+        }
+        if (mediaPlayer instanceof AndroidMediaPlayer) {
+            trackInfo = buildSystemTrackInfo((AndroidMediaPlayer) mediaPlayer);
         }
         if (trackInfo == null) {
             Toast.makeText(mContext, "没有音轨", Toast.LENGTH_SHORT).show();
@@ -614,10 +642,11 @@ public class PlayFragment extends BaseLazyFragment {
                     long progress = mediaPlayer.getCurrentPosition();//保存当前进度，ijk 切换轨道 会有快进几秒
                     if (mediaPlayer instanceof IjkMediaPlayer)((IjkMediaPlayer)mediaPlayer).setTrack(value.trackId,progressKey);
                     if (mediaPlayer instanceof ExoPlayer)((ExoPlayer)mediaPlayer).setTrack(value,progressKey);
+                    if (mediaPlayer instanceof AndroidMediaPlayer)((AndroidMediaPlayer)mediaPlayer).selectTrack(value.trackId);
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            if(mediaPlayer instanceof IjkMediaPlayer)mediaPlayer.seekTo(progress);
+                            if(mediaPlayer instanceof IjkMediaPlayer || mediaPlayer instanceof AndroidMediaPlayer)mediaPlayer.seekTo(progress);
                             mediaPlayer.start();
                         }
                     }, 200);

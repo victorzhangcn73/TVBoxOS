@@ -286,4 +286,32 @@ public class AndroidMediaPlayer extends AbstractPlayer implements MediaPlayer.On
             mPlayerEventListener.onVideoSizeChanged(videoWidth, videoHeight);
         }
     }
+
+    // 系统播放器音轨选择支持：只暴露原生轨道信息，TrackInfo 组装交给 app 层
+    public MediaPlayer.TrackInfo[] getTrackInfoArray() {
+        try {
+            if (mMediaPlayer == null) return null;
+            MediaPlayer.TrackInfo[] tracks = mMediaPlayer.getTrackInfo();
+            return (tracks == null || tracks.length == 0) ? null : tracks;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public int getSelectedAudioTrack() {
+        try {
+            if (mMediaPlayer == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return -1;
+            return mMediaPlayer.getSelectedTrack(MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    public void selectTrack(int trackIndex) {
+        try {
+            if (mMediaPlayer != null) mMediaPlayer.selectTrack(trackIndex);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
