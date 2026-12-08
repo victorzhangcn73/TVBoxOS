@@ -130,6 +130,9 @@ public class ApiConfig {
         String content = json;
         try {
             if (AES.isJson(content)) return content;
+            // 剥离行首 // 注释行（clun.top 等源会在 JSON 前加注释头，Gson 无法解析）
+            content = content.replaceAll("(?m)^\\s*//[^\\r\\n]*\r?\n?", "").trim();
+            if (AES.isJson(content)) return content;
             Pattern pattern = getPattern("[A-Za-z0-9]{8}\\*\\*");
             Matcher matcher = pattern.matcher(content);
             if(matcher.find()){
