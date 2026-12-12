@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-<!--    筛选页背景颜色-->
+<!--    筛选页背景颜色：顶部抽屉，四角圆角，半透明深色保证白色筛选文字可读-->
     <corners
+        android:bottomLeftRadius="@dimen/vs_10"
+        android:bottomRightRadius="@dimen/vs_10"
         android:topLeftRadius="@dimen/vs_10"
         android:topRightRadius="@dimen/vs_10" />
-    <solid android:color="@color/color_99FFFFFF" />
+    <solid android:color="@color/color_99000000" />
 </shape>

@@ -103,13 +103,42 @@ public class GridFilterDialog extends BaseDialog {
         selectChange = false;
         super.show();
         WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
-        layoutParams.gravity = Gravity.BOTTOM;
+        // ITZ 改版：筛选面板从底部抽屉移到顶部（分类行正下方），遥控器操作下筛选条
+        // 出现在视线起点、不与海报文字混叠（原 Gravity.BOTTOM 为上游设计）
+        layoutParams.gravity = Gravity.TOP;
         layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT;
         layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT;
         layoutParams.dimAmount = 0f;
         getWindow().getDecorView().setPadding(0, 0, 0, 0);
         getWindow().setAttributes(layoutParams);
-//        requestFirstFilterFocus();
+        alignBelowSortRow();
+        requestFirstFilterFocus();
+    }
+
+    /**
+     * 把面板顶边对齐到首页分类行（mGridView）底缘：面板正好覆盖海报区顶部，
+     * 不遮挡顶栏与分类行。取不到锚点时退回固定 vs_140mm（≈顶栏+分类行高度）。
+     */
+    private void alignBelowSortRow() {
+        Context ctx = getContext();
+        View anchor = null;
+        if (ctx instanceof android.app.Activity) {
+            anchor = ((android.app.Activity) ctx).findViewById(R.id.mGridView);
+        }
+        ViewGroup.LayoutParams lp = filterRoot.getLayoutParams();
+        if (lp instanceof ViewGroup.MarginLayoutParams) {
+            int topMargin = 0;
+            if (anchor != null && anchor.getWidth() > 0 && anchor.getHeight() > 0) {
+                int[] loc = new int[2];
+                anchor.getLocationOnScreen(loc);
+                // 对话框窗口全屏且 decorView padding 已清零，窗口坐标 == 屏幕坐标
+                topMargin = loc[1] + anchor.getHeight();
+            } else {
+                topMargin = (int) (140 * getContext().getResources().getDisplayMetrics().xdpi / 25.4f);
+            }
+            ((ViewGroup.MarginLayoutParams) lp).topMargin = topMargin;
+            filterRoot.setLayoutParams(lp);
+        }
     }
 
     private void bindOutsideTouchDismiss() {
